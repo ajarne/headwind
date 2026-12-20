@@ -1,0 +1,305 @@
+.story-actions,
+.open-drill,
+.drill header,
+.drill-strip,
+.drill-rates,
+.cut-title,
+.drill-call,
+.sync,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.story-actions {
+  flex-wrap: wrap;
+  margin-top: 1.15rem;
+  gap: 0.55rem;
+}
+.story-actions .play-report {
+  margin: 0;
+}
+.open-drill {
+  min-height: 2.5rem;
+  gap: 0.4rem;
+  font-weight: bold;
+  border: 1px solid var(--ours);
+  color: var(--ours);
+  padding: 0.38rem 0.8rem;
+  border-radius: 6px;
+  background: var(--paper);
+}
+.open-drill:hover {
+  background: white;
+}
+.story > dialog.drill {
+  margin: auto;
+}
+body:has(.drill[open]) {
+  overflow: hidden;
+}
+.drill {
+  color: var(--ink);
+  background: var(--paper);
+  width: min(97vw, 68rem);
+  max-width: 100%;
+  max-height: 96dvh;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 12px 48px #12263a50;
+  overflow-y: auto;
+}
+.drill::backdrop {
+  background: #12263a99;
+  backdrop-filter: blur(4px);
+}
+.drill header {
+  justify-content: space-between;
+  padding: 0.9rem 1.5rem;
+  color: white;
+  background: var(--ink);
+}
+.drill header p {
+  font-size: 0.875rem;
+  color: #cce2f7;
+}
+.drill h2 {
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+}
+.close-drill {
+  font-size: 1.7rem;
+  text-align: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  line-height: 1;
+}
+.close-drill:hover {
+  background: #ffffff33;
+}
+.drill-strip {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 1rem 1.5rem 0.3rem;
+}
+.drill-strip select {
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 700;
+  background: white;
+  border: 1px solid var(--rule);
+  border-bottom: 2px solid var(--ours);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+}
+.drill-rates {
+  color: var(--soft);
+  font-size: 0.92rem;
+  gap: 1.2rem;
+}
+.drill-rates strong {
+  color: var(--ink);
+  font-size: 1.12rem;
+}
+.drill-rates span:last-child strong {
+  color: var(--theirs);
+}
+.drill-sample,
+.drill-key {
+  font-size: 0.88rem;
+  color: var(--soft);
+  margin: 0.35rem 1.5rem 0.8rem;
+}
+.twins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--rule);
+  background: radial-gradient(closest-side, white 20%, #e6eff7);
+  background-size: 50% 100%;
+}
+.twins figure + figure {
+  border-left: 1px solid var(--rule);
+}
+.cut-title,
+.twins figcaption {
+  justify-content: space-between;
+  margin: 0.6rem 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+}
+.cut-title strong {
+  font-size: 1.05rem;
+}
+.twins figure:first-child strong {
+  color: var(--theirs);
+}
+.cut-title button {
+  font-size: 0.875rem;
+}
+.drill-map {
+  display: block;
+  width: 100%;
+  height: clamp(11rem, 32vh, 23rem);
+  overflow: hidden;
+}
+.drill-map text {
+  font-size: 6px;
+  font-weight: bold;
+  fill: var(--ink);
+  stroke: white;
+  stroke-width: 1;
+  paint-order: stroke;
+}
+.twins figcaption {
+  display: flex;
+  color: var(--soft);
+  font-size: 0.81rem;
+  overflow-wrap: anywhere;
+}
+.sync {
+  margin: 0.8rem 1.5rem 0.5rem;
+}
+.sync button {
+  min-width: 7rem;
+  text-align: center;
+}
+.sync input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ours);
+}
+.sync time {
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.legend {
+  font-size: 0.85rem;
+  font-weight: bold;
+  flex-wrap: wrap;
+}
+.legend span:first-child {
+  color: var(--theirs);
+}
+.legend span:nth-child(2) {
+  color: var(--ours);
+}
+.drill-call {
+  padding: 1rem 1.5rem;
+  justify-content: space-between;
+  background: white;
+  border-top: 1px solid var(--rule);
+}
+.drill-call h3 {
+  margin-bottom: 0.4rem;
+}
+.drill-call p {
+  font-size: 0.93rem;
+  margin: 0.18rem 0;
+}
+.drill-call p strong {
+  color: var(--ours);
+  display: inline-block;
+  min-width: 5.35rem;
+}
+.drill-call div:last-child {
+  display: grid;
+  gap: 0.5rem;
+  text-align: center;
+  flex: none;
+}
+.drill-call .action:disabled {
+  background: var(--ink);
+  cursor: default;
+}
+.drill-call [role='status'] {
+  font-size: 0.82rem;
+  max-width: 11rem;
+}
+@media (max-width: 760px) {
+  .drill {
+    width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .drill header,
+  .drill-call {
+    padding: 0.75rem 1rem;
+  }
+  .drill-strip,
+  .drill-key,
+  .drill-sample,
+  .sync {
+    margin-inline: 1rem;
+  }
+  .drill-call,
+  .sync {
+    flex-wrap: wrap;
+  }
+  .drill-rates {
+    gap: 0.7rem;
+    font-size: 0.81rem;
+  }
+  .drill-rates strong {
+    font-size: 1rem;
+  }
+  .twins figcaption,
+  .cut-title {
+    margin-inline: 0.6rem;
+  }
+  .drill .drill-map {
+    height: clamp(8rem, 38vw, 16rem);
+  }
+  .sync input {
+    width: 40%;
+    min-width: 4rem;
+  }
+  .legend {
+    width: 100%;
+    gap: 0.45rem 0.8rem;
+  }
+  .drill-call div:last-child {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-height: 790px) and (min-width: 900px) {
+  .drill header,
+  .drill-call {
+    padding-block: 0.55rem;
+  }
+  .drill .drill-strip,
+  .sync {
+    margin-top: 0.55rem;
+  }
+  .drill-sample,
+  .drill-key {
+    margin-bottom: 0.4rem;
+  }
+  .drill-map {
+    height: clamp(9rem, 27vh, 14rem);
+  }
+}
+@media (max-width: 410px) {
+  .drill-rates {
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .drill .drill-strip,
+  .drill-key,
+  .drill-sample,
+  .sync {
+    margin-inline: 0.75rem;
+  }
+  .legend {
+    font-size: 0.77rem;
+  }
+  .cut-title button {
+    min-height: 1.75rem;
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "environment": [
+    { "type": "env", "key": "STL_DATA_DIR" },
+    { "type": "env", "key": "HEADWIND_CACHE" }
+  ],
+  "setup": {
+    "macos": [
+      "cd web && npm ci",
+      "cd pipeline && python3 -m venv .venv && .venv/bin/pip install --quiet -e '.[dev]'"
+    ],
+    "linux": [
+      "cd web && npm ci",
+      "cd pipeline && python3 -m venv .venv && .venv/bin/pip install --quiet -e '.[dev]'"
+    ],
+    "windows": [
+      "cd web && npm ci",
+      "cd pipeline && py -m venv .venv && .venv\\Scripts\\pip install --quiet -e .[dev]"
+    ]
+  }
+}

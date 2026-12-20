@@ -1,0 +1,44 @@
+Starting up WebStorm 2026.3.2 (build WS-263.9005.87)…done.
+Inspecting with the 'Headwind' profile
+Analyzing code in …/cards/corrected.headwind.json
+Analyzing code in …/cards/exponent.headwind.json
+Analyzing code in …/cards/hits.headwind.json
+Analyzing code in …/cards/multibyte.headwind.json
+Analyzing code in …/cards/three.headwind.json
+Analyzing code in …/cards/below.headwind.json
+Analyzing code in …/cards/rounds.headwind.json
+Analyzing code in …/cards/direction.headwind.json
+Analyzing code in …/cards/private.headwind.json
+Analyzing code in …/cards/restore.headwind.json
+Analyzing code in …/cards/unknown.headwind.json
+Analyzing code in …/cards/short.headwind.json
+Analyzing code in …/cards/long.headwind.json
+Analyzing code in …/cards/changed.headwind.json
+Analyzing code in …/cards/same-site.headwind.json
+Analyzing code in …/cards/ordinary.json
+Analyzing code in …/cards/duplicate-site.headwind.json
+Analyzing code in …/cards/surcharge.headwind.json
+Analyzing code in …/cards/chance.headwind.json
+Analyzing code in …/cards/duplicate.headwind.json
+Analyzing code in …/cards/fraction.headwind.json
+Analyzing code in …/cards/forecast.headwind.json
+Analyzing code in …/cards/above.headwind.json
+Analyzing code in …/cards/restored.headwind.json
+Analyzing code in …/cards/note.headwind.json
+Analyzing code in …/cards/separator.headwind.json
+Analyzing code in …/cards/contact.headwind.json
+Analyzing code in …/cards/harbour.headwind.json
+Analyzing code in …/cards/missing.headwind.json
+Done.
+
+Expected findings matched: 20
+PASS — Fix a stale call before stress testing.
+PASS — Headwind — 0–40% B · 41–100% A. At 58%, call A (48.51 points). Sticking with A can cost up to 4.09 points more than B at 0%.
+PASS — Invalid note suppresses all scenario actions and the marker.
+PASS — No stress test is offered when C always wins.
+PASS — Restore forecast at 58% — call A from 20%. The analyst note is intact.
+PASS — Restore forecast at 58% — call A from 70%. The analyst note is intact.
+PASS — Set call to B (46.42 points). Preview changed only the call from A to B.
+PASS — Stress-test A at 0% — B saves 4.09 points. Forecast and note unchanged.
+PASS — Stress-test B at 100% — A saves 5.91 points. Forecast and note unchanged.
+PASS — Test the nearest switch at 40% — call B. Only chancePct and call change.

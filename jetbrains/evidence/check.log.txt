@@ -1,0 +1,13 @@
+PASS   101,000 route choices, 1,000 switch points, 2,500 full cost sweeps and fixed tie and boundary cases
+Built  Headwind-Call-Check-1.2.0.zip  SHA-256 9b9bfaf92ad12540a55f44fec7efcd27648c694231c1224040c0f3d07ebeafe8
+PASS   WebStorm checked 29 fixtures and found exactly 20 issues
+PASS — Fix a stale call before stress testing.
+PASS — Headwind — 0–40% B · 41–100% A. At 58%, call A (48.51 points). Sticking with A can cost up to 4.09 points more than B at 0%.
+PASS — Invalid note suppresses all scenario actions and the marker.
+PASS — No stress test is offered when C always wins.
+PASS — Restore forecast at 58% — call A from 20%. The analyst note is intact.
+PASS — Restore forecast at 58% — call A from 70%. The analyst note is intact.
+PASS — Set call to B (46.42 points). Preview changed only the call from A to B.
+PASS — Stress-test A at 0% — B saves 4.09 points. Forecast and note unchanged.
+PASS — Stress-test B at 100% — A saves 5.91 points. Forecast and note unchanged.
+PASS — Test the nearest switch at 40% — call B. Only chancePct and call change.

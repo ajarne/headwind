@@ -1,0 +1,461 @@
+/* --- clock ------------------------------------------------------------------------------------------------ */
+
+.clockbar {
+  position: absolute;
+  right: clamp(1rem, 2.6vw, 2.5rem);
+  bottom: 1rem;
+  left: min(44vw, 640px);
+  z-index: 12;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0 0.9rem;
+  align-items: end;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+}
+
+.play:hover {
+  background: #24405c;
+}
+
+.clockbar .now {
+  min-width: 4.6rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 2.8rem;
+  letter-spacing: -0.03em;
+}
+
+.track {
+  position: relative;
+  height: 3.4rem;
+}
+
+.track .bars {
+  position: absolute;
+  inset: 0 0 1.3rem;
+  width: 100%;
+  height: 2.1rem;
+}
+
+.bars rect {
+  fill: #b3c5d6;
+}
+
+.bars rect.past {
+  fill: #5f7d98;
+}
+
+.track input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.track:focus-within {
+  outline: 3px solid var(--ours);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.handle {
+  position: absolute;
+  top: -0.35rem;
+  bottom: 1.15rem;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.ticks span {
+  position: absolute;
+  bottom: -0.15rem;
+  transform: translateX(-50%);
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.ticks span:first-child {
+  transform: none;
+}
+
+.flag {
+  position: absolute;
+  top: -0.55rem;
+  bottom: 1.15rem;
+  border-left: 2px solid var(--ink);
+}
+
+.flag.ours {
+  border-color: var(--ours);
+}
+
+.flag > span {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.flag.ours > span {
+  color: var(--ours);
+  font-weight: 700;
+}
+
+.clockbar .caption {
+  grid-column: 3;
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+
+/* takes the place of the legend, so that it hides nothing of the map */
+.now-playing {
+  position: absolute;
+  top: 0;
+  right: clamp(1rem, 2.6vw, 2.5rem);
+  z-index: 31;
+  max-width: calc(100vw - 34rem);
+  margin-top: calc((var(--bar) - 2.4rem) / 2);
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: var(--ink);
+  color: #fff;
+}
+
+.now-playing .text {
+  margin-left: 0.8rem;
+  color: #a9d4f5;
+}
+
+/* --- on the map ------------------------------------------------------------------------------------------- */
+
+.pins,
+.pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.pin {
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pin button {
+  pointer-events: auto;
+}
+
+/* from a flag to the spot it stands for */
+.leader {
+  position: absolute;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+
+.leader line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.leader circle {
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+
+.who {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--theirs);
+  white-space: nowrap;
+  translate: 0 -0.9rem;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 2px #fff;
+}
+
+.gear {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--theirs);
+  color: #fff;
+}
+
+.fallen {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1rem;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff;
+}
+
+.fallen.ours {
+  color: var(--ours);
+}
+
+.fallen.theirs {
+  color: var(--theirs);
+}
+
+.site {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 5px #fff,
+    0 0 2px #fff;
+}
+
+.site.goal {
+  color: var(--ours);
+}
+
+.zone {
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: rgb(244 248 252 / 0.72);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.zone.lit {
+  padding: 0.1rem 0.5rem;
+  background: var(--ink);
+  color: #fff;
+}
+
+.setup {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--theirs);
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: #e9c3c9;
+  stroke-width: 4;
+}
+
+.ring circle:last-child {
+  stroke: var(--theirs);
+}
+
+.setup:hover,
+.setup[aria-pressed='true'] {
+  background: var(--theirs);
+  color: #fff;
+}
+
+.tag {
+  display: block;
+  padding: 0.05rem 0.45rem;
+  white-space: nowrap;
+  border-radius: 4px;
+  background: var(--ours);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+button.tag:hover {
+  background: #00558b;
+}
+
+.wire-end {
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--ours);
+  box-shadow: 0 1px 4px rgb(18 38 58 / 0.5);
+  cursor: move;
+  touch-action: none;
+}
+
+.reading {
+  position: absolute;
+  z-index: 14;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 0 3px 14px rgb(18 38 58 / 0.22);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  pointer-events: none;
+  transform: translate(16px, 16px);
+}
+
+/* legend and layers in one, in the free half of the header, so that it never lies on the map */
+.keys {
+  position: absolute;
+  top: 0;
+  right: clamp(1rem, 2.6vw, 2.5rem);
+  z-index: 31;
+  display: grid;
+  gap: 0.25rem;
+  align-content: center;
+  justify-items: end;
+  height: var(--bar);
+  font-size: 0.8125rem;
+}
+
+.keys fieldset {
+  display: contents;
+}
+
+.keys label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+.keys label > span,
+.keys .second {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.keys .second {
+  gap: 1.6rem;
+}
+
+.scale {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1.9rem;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.scale .rain,
+.lanes td.rain {
+  background-image: repeating-linear-gradient(115deg, rgb(255 255 255 / 0.2) 0 2px, transparent 2px 7px) !important;
+}
+
+.keys input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--ours);
+}
+
+.streak {
+  display: inline-block;
+  width: 1.3rem;
+  height: 3px;
+  margin-right: 0.15rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--theirs));
+  vertical-align: middle;
+}
+
+.turns {
+  display: flex;
+  gap: 1rem;
+}
+
+.turns button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.trouble {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: calc(var(--bar) + 5rem) 1rem;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+/* --- on the air: the map takes the whole screen, the words run below it --------------------------------------- */
+
+.play-report {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1.1rem;
+  padding: 0.5rem 1rem 0.5rem 0.8rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+.play-report:hover {
+  background: #24405c;
+}
+
+.on-air .clockbar {
+  left: clamp(1rem, 2.6vw, 2.5rem);
+}
+
+.caption-bar {
+  position: absolute;
+  right: clamp(1rem, 2.6vw, 2.5rem);
+  bottom: 8rem;
+  left: clamp(1rem, 2.6vw, 2.5rem);
+  z-index: 13;
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 5.4rem;
+  padding: 0.9rem 1.6rem;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.caption-bar p {
+  font-size: clamp(1.15rem, 0.8rem + 1vw, 1.75rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.caption-bar button {
+  flex: none;
+  color: #a9d4f5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

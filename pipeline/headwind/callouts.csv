@@ -1,0 +1,300 @@
+map,super,region,x,y
+Haven,A,Garden,3100.3,-4683.6
+Haven,A,Link,4244.4,-10715.7
+Haven,A,Lobby,3438.5,-6260.4
+Haven,A,Long,6209.7,-6901.1
+Haven,A,Sewer,3452.9,-7915.7
+Haven,A,Site,6309.3,-9225.7
+Haven,Attacker Side,Spawn,1741.8,-2642.8
+Haven,B,Back,1966.2,-10664.8
+Haven,B,Site,1884.7,-9231.3
+Haven,C,Link,-87.8,-10004.4
+Haven,C,Lobby,-1642.2,-5720.3
+Haven,C,Long,-3356.8,-5990.9
+Haven,C,Garage,180.1,-7999.6
+Haven,C,Window,-10.1,-8993.2
+Haven,C,Site,-2378.1,-9010.6
+Haven,C,Cubby,-2119.8,-6561.6
+Haven,Defender Side,Spawn,2946.3,-12714.7
+Haven,Mid,Doors,151.1,-6262.9
+Haven,Mid,Courtyard,1822.1,-6712.7
+Haven,Mid,Window,1950.2,-5567.9
+Haven,A,Tower,6721.4,-10472.5
+Lotus,A,Top,9260.3,5045.6
+Lotus,A,Drop,9516.4,6092.9
+Lotus,A,Site,7735.5,5557.3
+Lotus,A,Hut,7917.5,5557.3
+Lotus,A,Tree,6149.5,5557.3
+Lotus,A,Door,5608.8,5203.9
+Lotus,A,Main,5288.3,4159.8
+Lotus,A,Rubble,4401.1,4918.2
+Lotus,A,Root,4401.1,3294.2
+Lotus,A,Lobby,2686.0,2927.2
+Lotus,C,Lobby,1403.6,-1576.6
+Lotus,B,Pillars,3565.4,668.2
+Lotus,B,Main,4876.8,-47.9
+Lotus,C,Door,4818.7,-1752.8
+Lotus,B,Site,6368.0,668.2
+Lotus,A,Link,6011.1,2087.7
+Lotus,B,Upper,7682.9,1517.4
+Lotus,C,Waterfall,6719.8,-1994.3
+Lotus,C,Link,7504.1,-1377.9
+Lotus,A,Stairs,8257.9,3860.9
+Lotus,C,Mound,3863.7,-1576.6
+Lotus,C,Main,5311.3,-3148.2
+Lotus,C,Bend,5657.5,-5281.4
+Lotus,C,Site,6676.7,-4265.9
+Lotus,C,Hall,7902.1,-4265.9
+Lotus,C,Gravel,8936.9,-1752.3
+Lotus,Defender Side,Spawn,9686.8,1697.8
+Lotus,Attacker Side,Spawn,1401.3,777.3
+Split,A,Back,7345.0,-7858.0
+Split,A,Lobby,6814.2,-2457.7
+Split,A,Main,6280.0,-4492.8
+Split,A,Rafters,5434.7,-6258.4
+Split,A,Ramps,4330.0,-4750.0
+Split,A,Screens,5648.7,-8868.6
+Split,A,Sewer,4862.6,-2367.3
+Split,A,Site,6588.7,-6761.1
+Split,A,Tower,4636.8,-6748.2
+Split,Attacker Side,Spawn,1902.0,59.6
+Split,B,Alley,-1158.0,-8066.3
+Split,B,Back,-3107.2,-7417.3
+Split,B,Link,-27.7,-2369.8
+Split,B,Garage,-2190.8,-3848.0
+Split,B,Rafters,-637.1,-6070.6
+Split,B,Site,-2167.2,-6264.8
+Split,B,Stairs,1061.5,-6761.0
+Split,B,Tower,168.9,-5290.2
+Split,B,Lobby,-1271.6,-1983.6
+Split,Defender Side,Spawn,2142.4,-8965.0
+Split,Mid,Bottom,1922.7,-2899.5
+Split,Mid,Mail,1155.3,-4808.6
+Split,Mid,Top,2022.0,-4596.9
+Split,Mid,Vent,3155.2,-5338.5
+Ascent,A,Tree,3980.9,-5938.8
+Ascent,A,Lobby,4489.0,-3014.1
+Ascent,A,Main,5321.6,-4710.1
+Ascent,A,Window,4023.0,-8180.7
+Ascent,A,Site,6153.6,-6626.2
+Ascent,Attacker Side,Spawn,60.0,50.0
+Ascent,B,Lobby,-1490.6,-1390.0
+Ascent,B,Main,-1983.7,-5840.8
+Ascent,B,Boat House,-4484.8,-7763.4
+Ascent,Mid,Bottom,1122.2,-5951.7
+Ascent,B,Site,-2344.1,-7548.5
+Ascent,Mid,Catwalk,2315.8,-4127.3
+Ascent,Mid,Cubby,3387.3,-5129.8
+Ascent,Defender Side,Spawn,1995.2,-9744.9
+Ascent,A,Garden,3773.7,-7551.4
+Ascent,Mid,Market,1089.1,-7363.2
+Ascent,Mid,Courtyard,1222.7,-4586.6
+Ascent,Mid,Link,-632.1,-4280.3
+Ascent,Mid,Pizza,1801.6,-7262.2
+Ascent,A,Rafters,6129.9,-8210.0
+Ascent,Mid,Top,2753.9,-2129.6
+Ascent,A,Wine,7358.7,-4689.3
+Pearl,B,Hall,7495.6,-4954.1
+Pearl,Mid,Doors,4701.2,597.2
+Pearl,Mid,Connector,6047.0,1800.0
+Pearl,Defender Side,Water,7808.0,1800.0
+Pearl,Defender Side,Spawn,11092.5,378.8
+Pearl,A,Flowers,9264.0,2507.3
+Pearl,A,Secret,10458.1,3831.5
+Pearl,A,Dugout,7660.7,5854.1
+Pearl,A,Site,6613.8,5569.5
+Pearl,Defender Side,Records,8973.2,-1470.3
+Pearl,Mid,Top,2075.0,725.0
+Pearl,B,Tunnel,8973.2,-2155.1
+Pearl,B,Tower,8533.4,-2851.4
+Pearl,A,Main,6368.6,3825.0
+Pearl,A,Restaurant,4430.5,2813.1
+Pearl,B,Link,4503.4,-591.6
+Pearl,A,Art,4562.0,3406.9
+Pearl,A,Link,6055.2,3782.7
+Pearl,Mid,Plaza,2750.0,-325.0
+Pearl,Mid,Shops,800.0,-1450.0
+Pearl,B,Club,800.0,-1450.0
+Pearl,B,Ramp,1750.0,-3800.0
+Pearl,B,Main,4050.0,-4375.0
+Pearl,B,Site,5800.0,-2850.0
+Pearl,B,Screen,6260.4,-5000.9
+Pearl,Attacker Side,Spawn,-550.0,-600.0
+Bind,A,Exit,7550.4,5874.5
+Bind,A,Link,6365.6,-1007.0
+Bind,A,Lobby,6113.2,3158.8
+Bind,A,Short,7983.3,804.0
+Bind,A,Site,10747.9,2664.4
+Bind,A,Teleporter,9432.3,489.9
+Bind,Attacker Side,Spawn,161.6,77.5
+Bind,B,Exit,8921.4,-1763.2
+Bind,B,Hall,12981.9,-4941.8
+Bind,B,Link,6361.6,-2621.2
+Bind,B,Fountain,5737.1,-5390.4
+Bind,B,Long,7666.7,-6512.8
+Bind,B,Short,7424.1,-3056.5
+Bind,B,Site,11108.1,-4831.5
+Bind,B,Teleporter,9027.8,-7223.8
+Bind,B,Window,8826.8,-4309.4
+Bind,A,Bath,9106.5,4449.7
+Bind,Attacker Side,Cave,3920.4,256.9
+Bind,A,Cubby,8605.2,174.9
+Bind,Defender Side,Spawn,14641.9,-1017.7
+Bind,B,Elbow,11212.9,-7095.3
+Bind,B,Garden,9144.1,-5598.1
+Bind,A,Lamps,10649.5,79.9
+Bind,A,Tower,12872.6,2556.8
+Sunset,B,Boba,2200,-4800
+Sunset,Mid,Tiles,-1800,400
+Sunset,B,Market,-200,-3400
+Sunset,B,Site,-600,-5850
+Sunset,B,Main,-2000,-5650
+Sunset,B,Lobby,-3400,-2600
+Sunset,Mid,Bottom,-1800,-2025
+Sunset,Mid,Courtyard,-600,-1200
+Sunset,A,Lobby,-1800,2000
+Sunset,A,Main,-400,2200
+Sunset,A,Link,2200,3000
+Sunset,A,Site,1000,3200
+Sunset,A,Elbow,200,4200
+Sunset,A,Alley,3400,3600
+Sunset,Defender Side,Spawn,3805.5,-1989.1
+Sunset,Mid,Top,2000,-2000
+Sunset,Attacker Side,Spawn,-6025,-400
+Icebox,A,Belt,-7200,-850
+Icebox,A,Nest,-6650,900
+Icebox,A,Pipes,-6150,450
+Icebox,A,Rafters,-6450,4250
+Icebox,A,Screen,-5100,3325
+Icebox,A,Site,-6400,3200
+Icebox,Attacker Side,Spawn,-3925,-4450
+Icebox,B,Yellow,2050,-25
+Icebox,B,Back,251,4269
+Icebox,B,Cubby,1050,-975
+Icebox,B,Green,-450,-700
+Icebox,B,Hall,300,3050
+Icebox,B,Hut,-1425,4400
+Icebox,B,Kitchen,-2221.4,3403.6
+Icebox,B,Orange,-632,1700
+Icebox,B,Site,1725,2575
+Icebox,B,Snowman,2250,3960.3
+Icebox,B,Snow Pile,-1775,2500
+Icebox,B,Tube,-2300,1275
+Icebox,Defender Side,Spawn,-3750,7075
+Icebox,Mid,Blue,-2825,975
+Icebox,Mid,Boiler,-3375,2925
+Icebox,Mid,Pallet,-4450,1775
+Icebox,B,Fence,363,3595
+Fracture,Attacker Side,Bridge,13204,-756
+Fracture,B,Bench,11473,-2897
+Fracture,B,Arcade,10181,-4179
+Fracture,B,Tower,9155,-5601
+Fracture,B,Site,8178,-5942
+Fracture,B,Generator,8362,-3380
+Fracture,B,Link,9198,-2741
+Fracture,B,Canteen,7111,-3138
+Fracture,A,Link,8578,1302
+Fracture,Defender Side,Spawn,9156,-677
+Fracture,B,Main,5967,-5343
+Fracture,B,Tree,4965,-4109
+Fracture,B,Tunnel,7402,-4058
+Fracture,A,Hall,5063.5,2057.7
+Fracture,A,Door,5807.9,1940.5
+Fracture,A,Rope,6638.8,1052.6
+Fracture,A,Main,5878.8,3451
+Fracture,A,Site,8125.8,3373.8
+Fracture,A,Drop,9306.8,2826.2
+Fracture,A,Dish,11296.7,1391.7
+Fracture,A,Gate,12962,1565
+Fracture,Attacker Side,Spawn,4345.6,-948.5
+Corrode,Attacker Side,Spawn,-25,5675
+Corrode,A,Crane,4236.1,-4045.0
+Corrode,A,Elbow,5583.3,-2074.5
+Corrode,A,Link,1783.3,-1049.5
+Corrode,A,Lobby,4333.3,2600.5
+Corrode,A,Main,5933.3,1225.5
+Corrode,A,Pocket,5583.3,-799.5
+Corrode,A,Site,3458.3,-1824.5
+Corrode,A,Yard,4333.3,-799.5
+Corrode,B,Arch,-3098.6,-4399.5
+Corrode,B,Elbow,-5591.7,-2924.5
+Corrode,B,Link,-1291.7,-1824.5
+Corrode,B,Lobby,-1666.7,2775.5
+Corrode,B,Main,-2716.7,750.5
+Corrode,Mid,Bottom,133.3,175.5
+Corrode,B,Site,-2716.7,-1174.5
+Corrode,B,Tower,-3516.7,-2924.5
+Corrode,Defender Side,Spawn,8.3,-5749.5
+Corrode,Mid,Stairs,133.3,-1474.5
+Corrode,Mid,Window,133.3,-3099.5
+Corrode,Mid,Top,133.3,-1824.5
+Breeze,Mid,Hall,4256.6,2491.0
+Breeze,A,Bridge,8400,3525
+Breeze,Defender Side,Spawn,8900,3525
+Breeze,Defender Side,Arches,9400,-1300
+Breeze,Mid,Wood Doors,4825,2550
+Breeze,Mid,Pillar,4175,475
+Breeze,Mid,Top,6175,525
+Breeze,Mid,Nest,8650,275
+Breeze,B,Window,2225,-4175
+Breeze,B,Main,3550,-4450
+Breeze,B,Elbow,4675,-2900
+Breeze,B,Site,6450,-5650
+Breeze,B,Tunnel,6450,-1450
+Breeze,A,Ramp,7300,2725
+Breeze,B,Back,7550,-5675
+Breeze,B,Wall,8550,-3000
+Breeze,Mid,Cannon,2900,-1850
+Breeze,Mid,Bottom,1575,475
+Breeze,A,Lobby,-1250,3400
+Breeze,A,Shop,2150,4250
+Breeze,A,Site,4825,6325
+Breeze,A,Pyramids,5200,5450
+Breeze,Attacker Side,Spawn,-575,-450
+Abyss,A,Bridge,5700,-375
+Abyss,A,Link,2800,-2450
+Abyss,A,Lobby,3250,3400
+Abyss,A,Main,3800,1650
+Abyss,A,Site,4300,-200
+Abyss,Attacker Side,Spawn,950,4950
+Abyss,A,Tower,3025,-125
+Abyss,Mid,Bend,-1700,1075
+Abyss,B,Link,-2000,-2350
+Abyss,B,Lobby,-3650,4025
+Abyss,B,Main,-4450,1525
+Abyss,B,Nest,-4975,2150
+Abyss,Mid,Bottom,-400,575
+Abyss,B,Site,-4425,-1175
+Abyss,Mid,Catwalk,600,525
+Abyss,B,Danger,-5850,700
+Abyss,Defender Side,Spawn,950,-5275
+Abyss,Mid,Library,-325,-600
+Abyss,A,Secret,3775,-3850
+Abyss,A,Security,4900,-2975
+Abyss,Mid,Top,775,-2375
+Abyss,B,Tower,-3925,-2500
+Abyss,A,Vent,1700,-325
+Summit,Mid,Bottom,7500,5825
+Summit,Mid,Top,4025,6525
+Summit,A,Lobby,3175.0,8625
+Summit,A,Main,5500,8625
+Summit,A,Garden,7675,9925
+Summit,A,Site,7675,11600
+Summit,A,Art,9525,9925
+Summit,A,Cave,9525,12125
+Summit,A,Hall,9525,8600
+Summit,A,Link,8250,8050
+Summit,B,Lobby,5125,3225
+Summit,Defender Side,Spawn,12075,6175
+Summit,Mid,Window,8700,5825
+Summit,B,Gym,10525,3100.0
+Summit,B,Trophy,9075,3675.0
+Summit,B,Tower,10175,1450.0
+Summit,B,Drop,9850,75.0
+Summit,B,Site,8550,1375.0
+Summit,B,Link,7500,3775
+Summit,Mid,Fountain,5675,6175
+Summit,Mid,Bend,6475,7850
+Summit,Mid,Tiles,4960.9,4233.6
+Summit,B,Main,6500,1850.0
+Summit,Attacker Side,Spawn,1100,-100

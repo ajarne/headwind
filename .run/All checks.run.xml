@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="All checks" type="CompoundRunConfigurationType">
+    <toRun name="Pipeline tests" type="tests" />
+    <toRun name="Web lint" type="js.build_tools.npm" />
+    <toRun name="Web unit tests" type="js.build_tools.npm" />
+    <toRun name="Web end-to-end tests" type="js.build_tools.npm" />
+    <method v="2" />
+  </configuration>
+</component>

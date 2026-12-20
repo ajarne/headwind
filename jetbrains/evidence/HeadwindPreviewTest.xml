@@ -1,0 +1,119 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/cards/three.headwind.json</file>
+  <line>10</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/three.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — No stress test is offered when C always wins.</description>
+  <highlighted_element>58</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/cards/restore.headwind.json</file>
+  <line>10</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/restore.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — Restore forecast at 58% — call A from 20%. The analyst note is intact.</description>
+  <highlighted_element>20</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>2</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/cards/restore.headwind.json</file>
+  <line>10</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/restore.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — Stress-test B at 100% — A saves 5.91 points. Forecast and note unchanged.</description>
+  <highlighted_element>20</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/cards/changed.headwind.json</file>
+  <line>10</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/changed.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — Fix a stale call before stress testing.</description>
+  <highlighted_element>20</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>2</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/cards/changed.headwind.json</file>
+  <line>25</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/changed.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — Set call to B (46.42 points). Preview changed only the call from A to B.</description>
+  <highlighted_element>&quot;A&quot;</highlighted_element>
+  <language>JSON</language>
+  <offset>10</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/cards/same-site.headwind.json</file>
+  <line>10</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/same-site.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — Restore forecast at 58% — call A from 70%. The analyst note is intact.</description>
+  <highlighted_element>70</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/cards/restored.headwind.json</file>
+  <line>10</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/restored.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — Stress-test A at 0% — B saves 4.09 points. Forecast and note unchanged.</description>
+  <highlighted_element>58</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/cards/separator.headwind.json</file>
+  <line>10</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/separator.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — Invalid note suppresses all scenario actions and the marker.</description>
+  <highlighted_element>58</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>2</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/cards/harbour.headwind.json</file>
+  <line>10</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/harbour.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — Headwind — 0–40% B · 41–100% A. At 58%, call A (48.51 points). Sticking with A can cost up to 4.09 points more than B at 0%.</description>
+  <highlighted_element>58</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>2</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/cards/harbour.headwind.json</file>
+  <line>10</line>
+  <module>project</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/cards/harbour.headwind.json" />
+  <problem_class id="HeadwindPreviewTest" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Headwind fix preview test</problem_class>
+  <description>PASS — Test the nearest switch at 40% — call B. Only chancePct and call change.</description>
+  <highlighted_element>58</highlighted_element>
+  <language>JSON</language>
+  <offset>15</offset>
+  <length>2</length>
+</problem>
+</problems>

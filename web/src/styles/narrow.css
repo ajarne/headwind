@@ -1,0 +1,225 @@
+/* --- narrow screens: map on top, story below --------------------------------------------------------------- */
+
+@media (max-width: 1079px) {
+  /* first what to expect, then the map, which stays in view while one reads the rest */
+  .forecast {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--bar);
+  }
+
+  .story {
+    display: contents;
+  }
+
+  .story > * {
+    margin-inline: 1rem;
+  }
+
+  .story > :is(.match, h1, .lede, .story-actions) {
+    order: -1;
+  }
+
+  .story > .story-actions {
+    margin-bottom: 1.2rem;
+    align-self: start;
+  }
+
+  .story > :last-child {
+    margin-bottom: 4rem;
+  }
+
+  .stage {
+    position: sticky;
+    inset: 0 auto auto;
+    z-index: 20;
+    flex: none;
+    height: 46svh;
+    min-height: 17rem;
+    border-block: 1px solid var(--rule);
+    background: var(--sky);
+  }
+
+  .map {
+    inset: 0 0 4.4rem;
+  }
+
+  .masthead,
+  .on-forecast .masthead {
+    position: absolute;
+    gap: 1.2rem;
+  }
+
+  .masthead::before {
+    display: none;
+  }
+
+  .clockbar {
+    right: 1rem;
+    bottom: 0.4rem;
+    left: 1rem;
+  }
+
+  .clockbar .caption {
+    display: none;
+  }
+
+  .keys {
+    top: 0.4rem;
+    right: 0.8rem;
+    height: auto;
+  }
+
+  .keys label {
+    display: none;
+  }
+
+  .map-failed {
+    inset: 0.5rem;
+  }
+
+  .now-playing {
+    top: 0.5rem;
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  /* on the air the map has the screen to itself */
+  .on-air {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    height: auto;
+  }
+
+  .on-air .map {
+    inset: 0 0 13rem;
+  }
+
+  .on-air .clockbar {
+    bottom: 1rem;
+  }
+
+  .caption-bar {
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: start;
+    right: 0.6rem;
+    bottom: 5.4rem;
+    left: 0.6rem;
+    min-height: 0;
+    padding: 0.8rem 1rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .setup {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .setup > svg:last-child {
+    width: 13px;
+  }
+
+  .ticks span:nth-child(even) {
+    display: none;
+  }
+
+  .masthead {
+    gap: 0.9rem;
+  }
+
+  .masthead nav {
+    gap: 0.8rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .brand {
+    font-size: 1.15rem;
+  }
+
+  .brand svg {
+    display: none;
+  }
+
+  .play {
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+
+  .clockbar .now {
+    min-width: 3.4rem;
+    font-size: 1.5rem;
+    line-height: 2.3rem;
+  }
+
+  .warning {
+    grid-template-columns: 2.1rem minmax(0, 1fr) 3.4rem;
+  }
+
+  .warning .gauge {
+    grid-row: 2;
+    grid-column: 2 / 4;
+  }
+
+  .evidence {
+    padding-left: 0;
+  }
+
+  li > .evidence .tape {
+    margin-left: 0;
+  }
+
+  .hindcast td:nth-child(4) .rounds {
+    display: none;
+  }
+
+  .tape li {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .lanes {
+    font-size: 0.8rem;
+  }
+
+  .lanes thead th:first-child,
+  .lanes tbody th {
+    width: 5.6rem;
+  }
+
+  .lanes th:nth-child(5),
+  .lanes td:nth-child(5),
+  .lanes th:nth-child(9),
+  .lanes td:nth-child(9) {
+    display: none;
+  }
+}
+
+/* little height, be it a phone on its side or a laptop at 200%: the map must not cover the words */
+@media (max-width: 1079px) and (max-height: 620px) {
+  .stage:not(.on-air) {
+    position: relative;
+    height: 88svh;
+    min-height: 0;
+  }
+
+  .on-air .map {
+    bottom: 8.5rem;
+  }
+
+  .caption-bar {
+    flex-direction: row;
+    bottom: 4.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

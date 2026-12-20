@@ -1,0 +1,241 @@
+/* Daylight in a weather office: sky paper, navy ink, one family of type made for cockpits. */
+:root {
+  --sky: #e6eff7;
+  --paper: #f4f8fc;
+  --ink: #12263a;
+  --soft: #486177;
+  --rule: #bccddd;
+  --ours: #0067a8;
+  --theirs: #b3263a;
+  --wash: rgb(230 239 247 / 0.94);
+  --bar: 64px;
+  color-scheme: light;
+  font-family: 'B612', 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--sky);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ours);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+h1 {
+  font-size: clamp(1.7rem, 1.1rem + 1.7vw, 2.45rem);
+  line-height: 1.16;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+.quiet {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.action {
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  background: var(--ours);
+  color: #fff;
+  font-weight: 700;
+}
+
+.action:hover {
+  background: #00558b;
+}
+
+.action:disabled {
+  background: #7d95aa;
+  cursor: progress;
+}
+
+.text {
+  color: var(--ours);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- masthead ------------------------------------------------------------------------------------------- */
+
+.masthead {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2.2rem;
+  height: var(--bar);
+  padding: 0 clamp(1rem, 2.6vw, 2.5rem);
+  pointer-events: none;
+}
+
+.masthead > * {
+  pointer-events: auto;
+}
+
+/* pages without a map scroll underneath it */
+.app:not(.on-forecast) .masthead {
+  background: var(--sky);
+}
+
+.tagline {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+/* the legend of the map takes its place */
+.on-forecast .tagline {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .tagline {
+    display: none;
+  }
+}
+
+.practice {
+  width: fit-content;
+  margin-bottom: 1rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.875rem;
+}
+
+div.practice {
+  padding: 0.6rem 0.8rem 0.8rem;
+}
+
+.practice p {
+  margin: 0 0 0.6rem;
+}
+
+.practice input {
+  width: 15rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  font: inherit;
+}
+
+.practice [role='alert'] {
+  margin: 0.6rem 0 0;
+  color: var(--theirs);
+  font-weight: 700;
+}
+
+/* the story scrolls underneath, the map does not */
+.on-forecast .masthead::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto -1rem 0;
+  width: min(44vw, 640px);
+  background: linear-gradient(var(--sky) 72%, rgb(230 239 247 / 0));
+  mask: linear-gradient(90deg, #000 94%, transparent);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.masthead nav {
+  display: flex;
+  gap: 1.3rem;
+}
+
+.masthead nav a {
+  padding: 0.3rem 0;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+  color: var(--soft);
+}
+
+.masthead nav a:hover {
+  color: var(--ink);
+}
+
+.masthead nav a[aria-current] {
+  border-color: var(--ink);
+  color: var(--ink);
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "practice": true,
+  "team": "Breakwater",
+  "map": "Harbour",
+  "setup": "Cypher · Trapwire at B Lobby",
+  "hits": 56,
+  "rounds": 96,
+  "forecastPct": 58,
+  "chancePct": 20,
+  "routes": [
+    {
+      "site": "A",
+      "contact": 4851,
+      "absent": 4851,
+      "present": 4851
+    },
+    {
+      "site": "B",
+      "contact": 4442,
+      "absent": 4442,
+      "present": 5442
+    }
+  ],
+  "call": "A",
+  "note": ""
+}

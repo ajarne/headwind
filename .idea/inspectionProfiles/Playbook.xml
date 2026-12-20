@@ -1,0 +1,5 @@
+<profile version="1.0">
+  <option name="myName" value="Playbook" />
+  <inspection_tool class="CommaExpressionJS" enabled="true" level="WARNING" enabled_by_default="true" />
+  <inspection_tool class="TypeScriptUMDGlobal" enabled="true" level="WARNING" enabled_by_default="true" />
+</profile>

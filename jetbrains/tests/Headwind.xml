@@ -1,0 +1,5 @@
+<profile version="1.0">
+  <option name="myName" value="Headwind" />
+  <inspection_tool class="HeadwindCall" enabled="true" level="WARNING" enabled_by_default="true" />
+  <inspection_tool class="HeadwindPreviewTest" enabled="true" level="WARNING" enabled_by_default="true" />
+</profile>

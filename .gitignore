@@ -1,0 +1,44 @@
+# Hackathon data is licensed: neither the feeds nor anything extracted from them may be committed.
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.duckdb
+*.npz
+*.npy
+.cache/
+web/public/data/
+# the key to the encrypted forecasts of a published site
+web/.key
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+# a build with readable match data, for a look on this machine (npm run build:open)
+dist-open/
+web/test-results/
+web/playwright-report/
+*.tsbuildinfo
+
+# IDE: shared configuration is committed, personal state is not
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dictionaries/
+.idea/dataSources.local.xml
+.idea/httpRequests/
+.air/worktrees/
+.air/index/
+.DS_Store
+.practice/
+pipeline/.venv/
+
+web/portable/

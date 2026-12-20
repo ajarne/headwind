@@ -1,0 +1,36 @@
+<idea-plugin>
+  <id>dev.headwind.callcheck</id>
+  <name>Headwind Call Check</name>
+  <vendor>Headwind contributors</vendor>
+  <version>1.2.0</version>
+  <idea-version since-build="263" until-build="263.*"/>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.json</depends>
+  <description><![CDATA[
+    Inspect Headwind practice routes directly in a JSON editor.
+    Edit the assumed setup chance, compare the cost of each entry and update a stale call with a quick fix.
+    Test the nearest switch, measure the largest cost of sticking with a call and restore the forecast without reverting analyst notes.
+    Works locally on files ending in <code>.headwind.json</code>.
+  ]]></description>
+  <extensions defaultExtensionNs="com.intellij">
+    <localInspection language="JSON" shortName="HeadwindCall" displayName="Check the Headwind site call"
+        groupName="Headwind" enabledByDefault="true" level="WARNING"
+        implementationClass="dev.headwind.HeadwindCallInspection"/>
+    <codeInsight.lineMarkerProvider language="JSON" implementationClass="dev.headwind.ChanceMarker"/>
+    <intentionAction>
+      <language>JSON</language>
+      <className>dev.headwind.TestSwitchAction</className>
+      <category>Headwind</category>
+    </intentionAction>
+    <intentionAction>
+      <language>JSON</language>
+      <className>dev.headwind.RestoreForecastAction</className>
+      <category>Headwind</category>
+    </intentionAction>
+    <intentionAction>
+      <language>JSON</language>
+      <className>dev.headwind.StressTestAction</className>
+      <category>Headwind</category>
+    </intentionAction>
+  </extensions>
+</idea-plugin>

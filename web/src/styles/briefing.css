@@ -1,0 +1,380 @@
+/* --- briefing: two sheets of A4 ---------------------------------------------------------------------------- */
+
+.briefing {
+  display: grid;
+  gap: 2rem;
+  justify-items: center;
+  padding: calc(var(--bar) + 1.6rem) 1rem 5rem;
+}
+
+.desk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 74rem);
+}
+
+.desk .match {
+  margin: 0;
+}
+
+.sheet {
+  display: grid;
+  grid-template: auto auto 1fr / minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 0.5rem 2rem;
+  width: min(100%, 74rem);
+  padding: 2rem 2.4rem;
+  background: #fff;
+  box-shadow: 0 10px 40px rgb(18 38 58 / 0.14);
+}
+
+.sheet > header {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.sheet .lead {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.sheet .lead p {
+  max-width: 62rem;
+  text-wrap: pretty;
+}
+
+.sheet .lead strong {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.sheet h1 {
+  font-size: 1.75rem;
+  text-wrap: pretty;
+}
+
+.sheet h2 {
+  font-size: 1.05rem;
+}
+
+.sheet .left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.sheet .points {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  font-size: 0.95rem;
+}
+
+.sheet section > p {
+  margin-top: 0.25rem;
+}
+
+.sheet table {
+  width: 100%;
+  margin-top: 0.3rem;
+  border-collapse: collapse;
+}
+
+.sheet :is(th, td) {
+  padding: 0.22rem 0.5rem 0.22rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+}
+
+.sheet figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  align-items: center;
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+.calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.1rem;
+  margin-top: 0.25rem;
+}
+
+.numbered {
+  counter-reset: sign;
+  margin-top: 0.35rem;
+}
+
+.numbered li {
+  break-inside: avoid;
+  padding: 0.16rem 0 0.16rem 1.75rem;
+  text-indent: -1.75rem;
+  counter-increment: sign;
+}
+
+.numbered li::before {
+  content: counter(sign);
+  display: inline-block;
+  width: 1.3rem;
+  margin-right: 0.45rem;
+  border-radius: 1rem;
+  background: var(--theirs);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+}
+
+.sheet .key {
+  display: inline-block;
+  width: 1.3rem;
+  margin-right: 0.45rem;
+  border-radius: 1rem;
+  background: var(--ours);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.notes textarea {
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.7rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  background: transparent;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.notes textarea::placeholder {
+  color: var(--soft);
+}
+
+.on-paper {
+  display: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  max-height: 46rem;
+  overflow: visible;
+}
+
+.chart .band {
+  stroke: var(--ink);
+  stroke-width: 0.12;
+  stroke-opacity: 0.45;
+  fill-opacity: 0.86;
+}
+
+.chart .place {
+  font-size: 2.3px;
+  text-anchor: middle;
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.chart .goal {
+  font-size: 6px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.chart .route,
+.chart .route-under {
+  fill: none;
+  stroke: var(--ours);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart .route-under {
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
+.chart .chevron {
+  fill: var(--ours);
+}
+
+.chart .wire {
+  stroke: var(--ours);
+  stroke-width: 0.8;
+}
+
+.chart .shot {
+  stroke: var(--theirs);
+  stroke-width: 0.5;
+}
+
+.chart .shot.wall {
+  stroke-width: 0.8;
+  stroke-dasharray: 1.6 0.8;
+}
+
+.badge rect {
+  fill: var(--theirs);
+  stroke: #fff;
+  stroke-width: 0.4;
+}
+
+.badge.ours rect {
+  fill: var(--ours);
+}
+
+.badge text {
+  font-size: 2.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #fff;
+}
+
+@media (max-width: 900px) {
+  .sheet {
+    grid-template: none / minmax(0, 1fr);
+    padding: 1.2rem 1rem;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 9mm 11mm;
+  }
+
+  :root {
+    background: #fff;
+    font-size: 14.4px;
+  }
+
+  .masthead,
+  .desk {
+    display: none;
+  }
+
+  .briefing {
+    display: block;
+    padding: 0;
+  }
+
+  /* exactly one page each, whatever the length of the headline: the map takes what is left */
+  .sheet {
+    width: 100%;
+    height: 190mm;
+    padding: 0;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.12fr) minmax(0, 1fr);
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
+
+  .sheet figure {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sheet .left {
+    min-height: 0;
+  }
+
+  /* A sheet is one page and no more. If the right column is ever too long for it, the list of setups gives up its last
+     rows, whole ones, so that nothing below it is cut off: a row that does not fit moves to a second column, out of sight. */
+  .sheet .points {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-height: 0;
+    font-size: 0.9rem;
+  }
+
+  .sheet .points > section {
+    flex: none;
+  }
+
+  .sheet .points > section:first-child {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sheet .points .numbered {
+    display: flex;
+    flex: 0 1 auto;
+    flex-flow: column wrap;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sheet .points .numbered li {
+    width: 100%;
+    padding-block: 0.11rem;
+  }
+
+  .sheet .left figure {
+    flex: 4 1 0;
+  }
+
+  .chart {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .sheet h1 {
+    font-size: 1.6rem;
+  }
+
+  .notes {
+    flex: 1 0 auto;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .temporary-note,
+  .notes textarea {
+    display: none;
+  }
+
+  .on-paper {
+    display: block;
+  }
+
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
