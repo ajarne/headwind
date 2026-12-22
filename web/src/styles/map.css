@@ -204,12 +204,24 @@
 }
 
 .fallen {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1rem;
-  text-shadow:
-    0 0 3px #fff,
-    0 0 3px #fff;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4.6;
+  stroke-linecap: round;
+  animation: falls 0.35s ease-out;
+}
+
+.fallen .rim {
+  stroke: #fff;
+  stroke-width: 9;
+}
+
+@keyframes falls {
+  from {
+    opacity: 0;
+    scale: 2.4;
+  }
 }
 
 .fallen.ours {

@@ -140,7 +140,7 @@ export function usePins(input: PinInput): Pin[] {
           lift: 0.4,
           rank: 0.3,
           hold: 'flag',
-          node: <span className="tag">notices {forecast(test.expect)}</span>,
+          node: <span className="tag">notices {forecast(test.expect)} of their attacks</span>,
         });
       }
     }
@@ -224,12 +224,20 @@ export function replayed({ data, index, round, match, from, gear: used }: Watche
         at: (second) => (second * 2 >= step ? spot : null),
         rank: 2 + p * 0.01,
         hold: 'fixed',
-        node: <span className={`fallen ${theirs ? 'theirs' : 'ours'}`}>×</span>,
+        node: <Fallen side={theirs ? 'theirs' : 'ours'} />,
       },
     ];
   });
   return [...names, ...gear, ...fallen];
 }
+
+/** A cross where somebody fell. The white rim keeps four of them apart when a whole squad falls in one place. */
+const Fallen = ({ side }: { side: 'ours' | 'theirs' }) => (
+  <svg className={`fallen ${side}`} viewBox="-12 -12 24 24" width={26} height={26}>
+    <path className="rim" d="M-7-7 7 7M-7 7 7-7" />
+    <path d="M-7-7 7 7M-7 7 7-7" />
+  </svg>
+);
 
 /** Chance as a share of a circle. */
 export function Ring({ share }: { share: number }) {
