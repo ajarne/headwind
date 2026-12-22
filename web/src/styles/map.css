@@ -129,11 +129,12 @@
   top: 0;
   right: clamp(1rem, 2.6vw, 2.5rem);
   z-index: 31;
-  max-width: calc(100vw - 34rem);
+  /* the menu ends where this begins */
+  max-width: calc(100vw - 40rem);
   margin-top: calc((var(--bar) - 2.4rem) / 2);
   padding: 0.45rem 1rem;
   border-radius: 6px;
-  font-size: 0.95rem;
+  font-size: clamp(0.85rem, 1.1vw, 0.95rem);
   background: var(--ink);
   color: #fff;
 }
