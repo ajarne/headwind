@@ -174,9 +174,11 @@ export function Board({ match, index, record, link, go, team }: Props) {
     () => (planned && live ? planned.path.slice(0, Math.max(2, Math.ceil(clock.second * 2) + 1)) : (planned?.path ?? null)),
     [planned, live, clock.second],
   );
+  // "No wall? Go A": that way in is for a round without the wall, so the map leaves it out, too
+  const missing = planned && turn?.when === 'missing' && (line?.route ?? site) === turn.site ? turn.setup : null;
   const flagged = useMemo(
-    () => setups.filter((s, i) => (i < FLAGS.most && s.chance >= FLAGS.least) || idOf(s) === pointed),
-    [setups, pointed],
+    () => setups.filter((s, i) => s !== missing && ((i < FLAGS.most && s.chance >= FLAGS.least) || idOf(s) === pointed)),
+    [setups, pointed, missing],
   );
   const watched = useMemo<Watched | null>(() => {
     if (playing === null || !side || !tape) return null;
