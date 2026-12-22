@@ -22,6 +22,8 @@ export interface Used {
   casts: Uint8Array;
   /** [round, 3]: who has an Operator and who an Odin when the barrier drops, 255 for nobody, and whether it is a full buy */
   guns: Uint8Array;
+  /** [kill, 8]: everybody they killed with an Operator: round, player, second, from x and y, to x and y, first of the round? */
+  shots: Uint8Array;
 }
 
 const EARLIEST = -60;
@@ -252,7 +254,38 @@ export interface GunAnswer extends Answer {
   past: number[] | null;
   /** which of the five has it, per round on tape, 255 for nobody */
   holder: Uint8Array;
+  /** how the rounds with it began, and those in which they could buy everything and had none */
+  armed: Beginning;
+  bare: Beginning;
+  /** everybody the holders killed with it. Only for the Operator */
+  kills: Kill[];
 }
+
+/** Rounds in which somebody died, and in how many of them the first one was not theirs. */
+export interface Beginning {
+  rounds: number;
+  first: number;
+}
+
+/** From the holder to the one who fell, in metres. */
+export interface Kill {
+  round: number;
+  /** after the barrier dropped */
+  second: number;
+  line: [number, number, number, number];
+  opens: boolean;
+}
+
+/** Was the first of the ten to die one of the others? Null if nobody died. */
+function drewFirst(round: Side['rounds'][number], from: number): boolean | null {
+  const [first] = [...round.deaths].sort((a, b) => a[1] - b[1]);
+  return first ? first[0] < from || first[0] >= from + 5 : null;
+}
+
+const beginning = (side: Side, rounds: number[], from: number): Beginning => {
+  const known = rounds.map((r) => drewFirst(side.rounds[r]!, from)).filter((theirs) => theirs !== null);
+  return { rounds: known.length, first: known.filter(Boolean).length };
+};
 
 /** The same for an Operator or an Odin: who has it, in how many full buys, and where the holder stands. */
 export function gun(
@@ -305,6 +338,13 @@ export function gun(
     posts.set(zone, { ...post, hits: [...post.hits, r], who: [...post.who, name], at: [...post.at, middle(longest[1])] });
   }
   const held = rounds.filter((r) => holder[r] !== NOBODY);
+  const bare = rounds.filter((r) => used.guns[r * 3 + 2] && used.guns[r * 3 + column] === NOBODY);
+  const asks = new Set(held);
+  const kills = Array.from({ length: q.show === 'operator' ? used.shots.length / 8 : 0 }, (_, i) => {
+    const [round, player, second, ax, ay, bx, by, opens] = used.shots.subarray(i * 8, i * 8 + 8);
+    const line: Kill['line'] = [ax!, ay!, bx!, by!];
+    return { player: player!, kill: { round: round!, second: second!, line, opens: opens === 1 } };
+  }).filter(({ player, kill }) => asks.has(kill.round) && holder[kill.round] === player);
   const spots = [...posts.values()].map((post): Spot => {
     const often = new Map<string, number>();
     for (const name of post.who) often.set(name, (often.get(name) ?? 0) + 1);
@@ -335,5 +375,8 @@ export function gun(
     holders: [...holders.values()].sort((a, b) => b.rounds.length - a.rounds.length),
     past: from === 5 ? past : null,
     holder,
+    armed: beginning(side, held, from),
+    bare: beginning(side, bare, from),
+    kills: kills.map(({ kill }) => kill),
   };
 }

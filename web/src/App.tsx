@@ -62,7 +62,7 @@ export function App() {
             ) : link.page === 'briefing' ? (
               <Briefing index={index.value} link={link} go={go} />
             ) : link.page === 'utility' ? (
-              <Utility index={index.value} link={link} go={go} />
+              <Utility index={index.value} record={record.value} link={link} go={go} />
             ) : (
               <Forecast index={index.value} record={record.value} link={link} go={go} />
             )}

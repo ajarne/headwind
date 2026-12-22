@@ -12,7 +12,7 @@ import functools
 import numpy as np
 import polars as pl
 
-from . import scouting
+from . import scouting, terrain
 from .config import ABILITIES
 from .scouting import FULL_BUY
 from .store import table
@@ -64,3 +64,20 @@ def guns(side: str, tr: Tracks, rounds: pl.DataFrame) -> np.ndarray:
             out[i, k] = next((five.index(s) for s in held.get((game, n, gun), []) if s in five), NOBODY)
         out[i, 2] = (value or 0) >= FULL_BUY
     return out
+
+
+def shots(name: str, side: str, tr: Tracks, rounds: pl.DataFrame) -> np.ndarray:
+    """[kill, 8]: everybody one of the five killed with an Operator: round on tape, player 0-4, second, where the player
+    stood (x, y), where the other one fell (x, y), and whether it was the first kill of the round."""
+    key = ["game_id", "round"]
+    row_of = {k: i for i, k in enumerate(rounds.select(key).iter_rows())}
+    kills = table("kills").filter(pl.col("kind") == "killed").join(rounds.select(key), on=key, how="semi")
+    kills = kills.with_columns(opens=pl.col("t") == pl.col("t").min().over(key)).filter(pl.col("weapon") == "operator")
+    t, out = terrain.load(name), []
+    for game, n, ms, killer, opens, *at in kills.select(*key, "t", "a", "opens", "ax", "ay", "bx", "by").iter_rows():
+        i = row_of[game, n]
+        five = tr.seat[rounds["row"][i]][slice(0, 5) if side == "atk" else slice(5, 10)].tolist()
+        if killer in five and None not in at:
+            spots = np.clip(t.to_cells(np.array(at).reshape(2, 2)) / 2, 0, 254).astype(int).ravel()
+            out.append((i, five.index(killer), min(254, max(0, ms // 1000)), *spots, opens))
+    return np.array(sorted(out), np.uint8).reshape(-1, 8)

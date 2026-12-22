@@ -35,6 +35,13 @@ def container(path) -> dict:
     return json.loads(raw[4 : 4 + int.from_bytes(raw[:4], "little")])["meta"]
 
 
+def array(path, name: str) -> np.ndarray:
+    raw = gzip.decompress(path.read_bytes())
+    body = 4 + int.from_bytes(raw[:4], "little")
+    (a,) = (a for a in json.loads(raw[4:body])["arrays"] if a["name"] == name)
+    return np.frombuffer(raw, a["type"], int(np.prod(a["shape"])), body + a["offset"]).reshape(a["shape"])
+
+
 def test_draws_the_map(league, record):
     meta = container(league / "web" / "maps" / "harbour.hw")
     sites = {s["site"]: (s["x"], s["y"]) for s in meta["sites"]}
@@ -91,3 +98,24 @@ def test_a_forecast_further_ahead_is_never_further_from_normal():
     assert toward([0.4, 0.3, 0.1], 0.15) == [0.4, 0.3, 0.15]
     assert toward([0.1, 0.2, 0.5], 0.3) == [0.1, 0.2, 0.3]
     assert toward([0.6], 0.2) == [0.6]
+
+
+def test_an_operator_is_worth_nothing_where_everybody_shoots_alike(record):
+    for side in ("dfn", "atk"):
+        found = record["firstKill"][side]
+        assert found["with"]["rounds"] > 200 and found["without"]["rounds"] > 200
+        assert found["first"]["low"] < 0 < found["first"]["high"]
+        assert 0 < found["with"]["shot"] < 0.2  # one of ten holds it
+
+
+def test_kills_with_an_operator_belong_to_whoever_holds_it(league):
+    file = league / "web" / "teams" / "900" / "harbour.hw"
+    meta, seen = container(file), 0
+    for side in ("dfn", "atk"):
+        held, shots = array(file, f"{side}Guns")[:, 0], array(file, f"{side}Shots")
+        for i, player, second, *_, opens in shots.tolist():
+            assert held[i] == player
+            first = min(step for _, step in meta[side]["rounds"][i]["deaths"])
+            assert opens == (first == 2 * second + 2)  # half-seconds; everybody here dies 0.3 s after a full one
+        seen += len(shots)
+    assert seen > 10

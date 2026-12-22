@@ -15,7 +15,7 @@ import numpy as np
 import polars as pl
 from scipy.stats import binom
 
-from . import contact, routes, scouting, stations, terrain, tracks
+from . import contact, first_kill, routes, scouting, stations, terrain, tracks
 from .config import CACHE, MAPS, PRACTICE, REPO, SETUP
 from .container import to_json
 from .habits import Forecaster, Samples, reliability, score, survival
@@ -634,6 +634,7 @@ def build() -> dict:
         "passersBy": passed_summary([r[1] for r in routed]),
         "wires": wire_record() | ({} if PRACTICE else {"guess": wire_lines()}),
         "habits": habits(samples),
+        "firstKill": first_kill.record(),
     }
     out["summary"] = summary(out)
     out["doors"] = {key: behind_door(m, *door) for m in MAPS for key, door in LOUD_DOORS.get(m, {}).items()}

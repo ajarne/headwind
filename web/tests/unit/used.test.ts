@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import type { Ability, Side } from '../../src/data/types';
+import type { Ability, Side, TrackRecord } from '../../src/data/types';
 import { answer, asked, gun, uses, type Question, type Used } from '../../src/engine/used';
-import { finding, gunFinding, naming } from '../../src/ui/spots';
+import { finding, firstKills, gunFinding, naming } from '../../src/ui/spots';
 import { twoRooms } from './toy';
 
 const ground = twoRooms();
@@ -61,6 +61,7 @@ const used: Used = {
     ].flat(),
   ),
   guns: new Uint8Array(18),
+  shots: new Uint8Array(),
 };
 const ask = (change: Partial<Question> = {}) =>
   answer(ground, abilities, side, used, 5, { show: 'placed', only: '', who: '', when: 'any', among: '', ...change });
@@ -152,4 +153,49 @@ test('follows the Operator: who has it, in how many full buys, and whether the h
   const odin = gun(ground, side, { ...used, guns }, walks, 5, { show: 'odin', who: '', among: 'match:1' });
   expect(gunFinding(odin, 'odin', 20).text).toBe('An Odin in 1 of 1 full buy.');
   expect(gun(ground, side, { ...used, guns }, walks, 0, { show: 'odin', who: '', among: '' }).past).toBeNull();
+});
+
+test('says who had the first kill with an Operator and without, and whom it killed from where', () => {
+  const nobody = 255;
+  const guns = new Uint8Array([
+    ...[2, nobody, 1],
+    ...[2, nobody, 0],
+    ...[nobody, nobody, 1],
+    ...[1, nobody, 1],
+    ...[nobody, 2, 1], // an Odin is no Operator
+    ...[nobody, nobody, 0], // and here they could not have bought one
+  ]);
+  // who died, in half-seconds: 0-4 are the others, 5-9 are theirs
+  const deaths = [[[6, 90], [1, 20]], [[7, 30], [0, 31]], [[3, 44]], [], [[9, 12]], [[2, 9]]]; // prettier-ignore
+  const fought = { ...side, rounds: side.rounds.map((r, i) => ({ ...r, deaths: deaths[i]! })) } as unknown as Side;
+  const shots = new Uint8Array([
+    ...[0, 2, 10, 1, 2, 3, 4, 1],
+    ...[1, 2, 15, 5, 6, 7, 8, 0],
+    ...[1, 3, 15, 5, 6, 7, 8, 0], // picked up by somebody else
+    ...[2, 2, 22, 9, 9, 1, 1, 1], // nobody had one when the barrier dropped
+  ]);
+  const walks = new Uint8Array(6 * 10 * 100 * 2).fill(255);
+  const seen = gun(ground, fought, { ...used, guns, shots }, walks, 5, { show: 'operator', who: '', among: '' });
+  expect(seen.armed).toEqual({ rounds: 2, first: 1 }); // nobody died in the fourth round
+  expect(seen.bare).toEqual({ rounds: 2, first: 1 });
+  expect(seen.kills).toEqual([
+    { round: 0, second: 10, line: [1, 2, 3, 4], opens: true },
+    { round: 1, second: 15, line: [5, 6, 7, 8], opens: false },
+  ]);
+  expect(gun(ground, fought, { ...used, guns, shots }, walks, 5, { show: 'odin', who: '', among: '' }).kills).toEqual([]);
+
+  const record = {
+    dfn: { with: { first: 0.59 }, without: { first: 0.53 } },
+    atk: { with: { first: 0.51 }, without: { first: 0.47 } },
+    left: { survives: 0.126 },
+  } as TrackRecord['firstKill'];
+  const all = 'Over all defenders it is 59% with an Operator and 53% without.';
+  expect(firstKills(seen, record, true)).toBe(all); // two rounds say nothing
+  const more = { ...seen, armed: { rounds: 36, first: 17 }, bare: { rounds: 40, first: 26 } };
+  expect(firstKills(more, record, true)).toBe(
+    `With it the first kill was theirs in 17 of 36 rounds, without it in 26 of 40 full buys. Do not plan on that: of such a lead 13% is left in the next match. ${all}`,
+  );
+  expect(firstKills(more, undefined, true)).toBe(
+    'With it the first kill was theirs in 17 of 36 rounds, without it in 26 of 40 full buys.',
+  );
 });

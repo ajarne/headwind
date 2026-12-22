@@ -55,8 +55,8 @@ const team = once(async (path): Promise<Opponent> => {
   const { meta, arrays } = await fetchContainer<TeamMeta>(source(`teams/${path}.hw`));
   const bytes = (name: string) => arrays[name]?.data as Uint8Array | undefined;
   const used = (side: 'dfn' | 'atk') => {
-    const [casts, guns] = [bytes(`${side}Casts`), bytes(`${side}Guns`)];
-    return casts && guns && { casts, guns };
+    const [casts, guns, shots] = [bytes(`${side}Casts`), bytes(`${side}Guns`), bytes(`${side}Shots`)];
+    return casts && guns && { casts, guns, shots: shots ?? new Uint8Array() };
   };
   return { meta, dfn: bytes('dfn'), atk: bytes('atk'), used: { dfn: used('dfn'), atk: used('atk') } };
 });

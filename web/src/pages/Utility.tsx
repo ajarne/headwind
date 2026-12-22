@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import type { Index, Kind } from '../data/types';
+import type { Index, Kind, TrackRecord } from '../data/types';
 import { answer, gearOf, gun, SHOWS, WATCH, type GunAnswer, type Question, type Spot } from '../engine/used';
 import type { MapHandle, Pin } from '../map/MapView';
 import { HeatReading } from '../map/Reading';
@@ -16,7 +16,7 @@ import { Asking } from '../ui/Asking';
 import { Catch } from '../ui/Catch';
 import { ClockBar, type Flag } from '../ui/ClockBar';
 import { agentName, clock as show, count, day, list, mapName, percent } from '../ui/format';
-import { finding, gunFinding, moment, naming, share, where } from '../ui/spots';
+import { finding, firstKills, gunFinding, moment, naming, share, where } from '../ui/spots';
 import { Tape } from '../ui/Tape';
 import { Trouble } from '../ui/Trouble';
 
@@ -24,12 +24,13 @@ const MapView = lazy(() => import('../map/MapView').then((m) => ({ default: m.Ma
 
 interface Props {
   index: Index;
+  record: TrackRecord | null;
   link: Link;
   go: (change: Partial<Link>) => void;
 }
 
 /** What they placed, threw and shot in every round on file, where and how often. Counts, no forecast. */
-export function Utility({ index, link, go }: Props) {
+export function Utility({ index, record, link, go }: Props) {
   const { team, map, value, fresh, error, retry } = useMatch(index, link);
   const from = link.side === 'attack' ? 5 : 0;
   const key = from ? 'dfn' : 'atk';
@@ -43,7 +44,7 @@ export function Utility({ index, link, go }: Props) {
       ) : side && value.opponent![key] && value.opponent!.used[key] ? (
         <Used
           key={`${value.id} ${key}`}
-          {...{ index, link, go, from, side }}
+          {...{ index, record, link, go, from, side }}
           match={value}
           team={team.name}
           tape={value.opponent![key]}
@@ -80,14 +81,14 @@ interface UsedProps extends Props {
   from: number;
 }
 
-function Used({ index, link, go, match, team, side, tape, used, from }: UsedProps) {
+function Used({ index, record, link, go, match, team, side, tape, used, from }: UsedProps) {
   const { ground } = match;
   const { meta } = ground;
   const { ask } = link;
   const [picked, setPicked] = useState<string | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
   const [all, setAll] = useState(false);
-  const [layers, setLayers] = useState({ heat: true, marks: true });
+  const [layers, setLayers] = useState({ heat: true, marks: true, kills: true });
   const [point, setPoint] = useState<{ x: number; y: number; px: number; py: number } | null>(null);
   const view = useRef<MapHandle>(null);
   const guns = ask.show === 'operator' || ask.show === 'odin';
@@ -142,15 +143,24 @@ function Used({ index, link, go, match, team, side, tape, used, from }: UsedProp
       (m) => inside.has(m.round) && ground.zoneName(ground.spotAt(m.x, m.y)) && Math.hypot(m.x - chosen.x, m.y - chosen.y) < 12,
     );
   }, [watched, layers.marks, guns, chosen, result, ground]);
-  // walls as lines, and the direction of whatever is picked
+  // at rest all kills with an Operator are on the map; while the clock runs each one comes when it happened
+  const until = clock.playing || clock.second !== home ? Math.floor(clock.second) : Infinity;
+  // walls as lines, and the direction of whatever is picked; or whom the holders have killed, from where to where
   const lines = useMemo(() => {
+    if (guns) {
+      const inside = chosen && new Set(chosen.hits);
+      const kills = watched || !layers.kills ? [] : (result as GunAnswer).kills;
+      return kills
+        .filter((k) => k.second <= until && (!inside || inside.has(k.round)))
+        .map(({ line, opens }) => ({ line, wall: false, strength: opens ? 1 : 0.4 }));
+    }
     const drawn = watched ? [] : spots.filter((s, i) => s.aim && (s.id === picked || (s.kind === 'wall' && i < MOST.map)));
     return shots(
       drawn.map((s) => ({ kind: s.kind as Kind, x: s.x, y: s.y, aim: s.aim!, chance: s.hits.length / s.of.length })),
       meta.width,
       meta.height,
     );
-  }, [watched, spots, picked, meta]);
+  }, [watched, spots, picked, meta, guns, layers.kills, until, chosen, result]);
   const people = useMemo<Walks[]>(() => {
     if (!guns || watched || !layers.marks) return [];
     const { holder } = result as GunAnswer;
@@ -251,6 +261,7 @@ function Used({ index, link, go, match, team, side, tape, used, from }: UsedProp
                       : 'Rounds with one within 4 m, in %'
                   }
                   marks={guns ? 'Everybody who had it, all rounds at once' : 'Each one of them'}
+                  kills={ask.show === 'operator' && (result as GunAnswer).kills.length ? 'Kills with it' : undefined}
                   streaks={guns}
                 />
               )}
@@ -285,6 +296,9 @@ function Used({ index, link, go, match, team, side, tape, used, from }: UsedProp
         <h1>{said.text}</h1>
         <p className="lede">{said.detail}</p>
         {guns && <Holders {...{ side, playing, onPlay }} answer={result as GunAnswer} />}
+        {ask.show === 'operator' && result.any > 0 && (
+          <FirstKills answer={result as GunAnswer} record={record?.firstKill} defending={from === 5} />
+        )}
         {spots.length > 0 && (
           <p className="quiet spots-key">
             {guns ? 'Where the holder stands from 1:35 on.' : 'Rounds with it, of those with the agent.'} Bars: match by match,
@@ -408,6 +422,24 @@ function Trend({ spot: s, side, among }: Pick<RowProps, 'side' | 'among'> & { sp
         );
       })}
     </span>
+  );
+}
+
+/** How the rounds with an Operator began, and what the arrows on the map are. */
+function FirstKills(props: { answer: GunAnswer; record: TrackRecord['firstKill'] | undefined; defending: boolean }) {
+  const { kills } = props.answer;
+  const opened = kills.filter((k) => k.opens).length;
+  return (
+    <div className="first-kills">
+      <h3>First kills</h3>
+      <p>{firstKills(props.answer, props.record, props.defending)}</p>
+      {kills.length > 0 && (
+        <p className="quiet">
+          Arrows on the map: {kills.length === 1 ? 'its only kill' : `all ${kills.length} kills with it`}, from the holder to the
+          one who fell. {opened > 0 && `${opened} of them, the strong ones, opened the round.`}
+        </p>
+      )}
+    </div>
   );
 }
 

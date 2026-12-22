@@ -92,6 +92,12 @@ const SHARES = [0.1, 0.25, 0.5, 0.75, 1];
 /** One player cannot be everywhere: shares of an Operator are drawn twice as dark. */
 export const GUN_SCALE = 2;
 
+interface HeatLayers {
+  heat: boolean;
+  marks: boolean;
+  kills: boolean;
+}
+
 /** The same for the utility map: how often as heat, each use as a dot. */
 export function HeatKeys({
   view,
@@ -99,12 +105,14 @@ export function HeatKeys({
   onLayers,
   heat,
   marks,
+  kills,
   streaks,
 }: Pick<Props, 'view'> & {
-  layers: { heat: boolean; marks: boolean };
-  onLayers: (layers: { heat: boolean; marks: boolean }) => void;
+  layers: HeatLayers;
+  onLayers: (layers: HeatLayers) => void;
   heat: string;
   marks: string;
+  kills: string | undefined;
   /** are the marks people on the move? */
   streaks: boolean;
 }) {
@@ -132,6 +140,14 @@ export function HeatKeys({
               <span className={streaks ? 'streak' : 'speck'} aria-hidden="true" /> {marks}
             </span>
           </label>
+          {kills && (
+            <label>
+              <input type="checkbox" checked={layers.kills} onChange={(e) => onLayers({ ...layers, kills: e.target.checked })} />
+              <span>
+                <span className="arrow" aria-hidden="true" /> {kills}
+              </span>
+            </label>
+          )}
           <Turns view={view} />
         </div>
       </fieldset>

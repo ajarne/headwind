@@ -1,3 +1,4 @@
+import type { TrackRecord } from '../data/types';
 import type { Answer, GunAnswer, Question, Spot } from '../engine/used';
 import { agentName, article, clock, count, list, percent, whose } from './format';
 
@@ -75,6 +76,23 @@ export function gunFinding(a: GunAnswer, show: 'operator' | 'odin', until: numbe
         went >= OFTEN ? 'aggressive.' : went < SELDOM ? 'passive.' : 'sometimes aggressive, sometimes not.'
       }`;
   return { text: `${article(name) === 'an' ? 'An' : 'A'} ${name} in ${a.bought} of ${buys}.`, detail: `${hands}${temper}` };
+}
+
+/** From so many rounds on it is worth saying how they began. */
+const SOME = 5;
+
+/** Who had the first kill with an Operator and without one, and why nobody should build a plan on the difference. */
+export function firstKills({ armed, bare }: GunAnswer, record: TrackRecord['firstKill'] | undefined, defending: boolean): string {
+  const of = ({ first, rounds }: GunAnswer['armed']) => `${first} of ${rounds}`;
+  const own =
+    armed.rounds < SOME
+      ? ''
+      : `With it the first kill was theirs in ${of(armed)} rounds${bare.rounds < SOME ? '' : `, without it in ${of(bare)} full buys`}. `;
+  if (!record) return own.trim();
+  const { with: armedAll, without } = record[defending ? 'dfn' : 'atk'];
+  const left = record.left && percent(Math.max(0, record.left.survives));
+  const doubt = own && left ? `Do not plan on that: of such a lead ${left} is left in the next match. ` : '';
+  return `${own}${doubt}Over all ${defending ? 'defenders' : 'attackers'} it is ${percent(armedAll.first)} with an Operator and ${percent(without.first)} without.`;
 }
 
 /** Share of a spot’s rounds, for a list. */

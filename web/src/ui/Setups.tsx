@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ByHand, HabitRecord, OperatorReport, Side, TrackRecord } from '../data/types';
+import type { ByHand, FirstKills, HabitRecord, OperatorReport, Side, TrackRecord } from '../data/types';
 import type { Expected, Outlook } from '../engine/picks';
 import { idOf } from '../map/pins';
 import { Sign } from '../map/symbols';
@@ -23,6 +23,8 @@ interface Props {
   record: Pick<HabitRecord, 'forecast'> | undefined;
   given: (HabitRecord & { byHand: ByHand }) | undefined;
   posts: TrackRecord['habits']['post'] | undefined;
+  /** what an Operator does to the first kill, over all teams */
+  duels?: FirstKills | undefined;
   picked: string | null;
   onPick: (id: string | null) => void;
   playing: number | null;
@@ -169,7 +171,7 @@ function Why({ setup: s, locked }: { setup: Expected; locked: boolean }) {
     .join(' ');
 }
 
-function Operator({ report: o, posts, outlook, lines, onLines }: Props & { report: OperatorReport }) {
+function Operator({ report: o, posts, duels, outlook, lines, onLines }: Props & { report: OperatorReport }) {
   const expect = o.ahead[outlook.ahead]!;
   const holders = o.holders
     .filter((h) => h.name && h.rounds >= Math.max(2, o.hits * 0.2))
@@ -192,6 +194,8 @@ function Operator({ report: o, posts, outlook, lines, onLines }: Props & { repor
         <span className="chance">{forecast(expect)}</span>
       </div>
       <p className="evidence">
+        {duels &&
+          `With an Operator defenders have the first kill in ${percent(duels.with.first)} of rounds, without in ${percent(duels.without.first)}. `}
         Clear more than one angle. The holder often changes position between matches
         {left && ` (${percent(Math.max(0, left.survives))} of a favourite post is left in the next one)`}.
         {onLines && (

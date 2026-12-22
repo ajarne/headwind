@@ -402,6 +402,28 @@ button.tag:hover {
   vertical-align: middle;
 }
 
+.arrow {
+  position: relative;
+  display: inline-block;
+  width: 1.2rem;
+  height: 2px;
+  margin-right: 0.3rem;
+  background: var(--theirs);
+  vertical-align: middle;
+}
+
+.arrow::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  border-top: 2px solid var(--theirs);
+  border-right: 2px solid var(--theirs);
+  transform: rotate(45deg);
+}
+
 .turns {
   display: flex;
   gap: 1rem;

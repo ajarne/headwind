@@ -218,7 +218,7 @@ class League:
         return int(cols[k]), int(rows[k])
 
     def _round(self, series, game, r, start, atk: Team, dfn: Team, seats, mood) -> None:
-        rng, key, live = self.rng, (game, r), start + 30_000
+        rng, key, live, begin = self.rng, (game, r), start + 30_000, len(self.rows["kills"])
         site = "A" if rng.random() < atk.lean else "B"
         seconds, delay = 75, rng.uniform(0, 25)
         ways = [WAYS[site][0 if k < 3 else 1] for k in range(5)]
@@ -263,10 +263,15 @@ class League:
         won = atk if alive[defenders].sum() == 0 or (plant and alive[attackers].any()) else dfn
         self._round_row(series, key, start, live, s, atk, dfn, won, plant)
         self._utility(key, where, [h for side, t in (("atk", atk), ("dfn", dfn)) for h in mood[t.id] if h[0] == side])
-        for team, side in ((atk, "attacker"), (dfn, "defender")):
+        armed = set()
+        for team, side, seat in ((atk, "attacker", seats[0]), (dfn, "defender", seats[1])):
             for k, (player, _) in enumerate(team.players):
                 items = "Operator" if k == 1 and rng.random() < 0.3 else "Vandal"
+                armed |= {seat + k} if items == "Operator" else set()
                 self.rows["loadout"].append((*key, player, team.id, side, "jett", items, 2000, 4500))
+        # whoever holds an Operator has killed with it: the weapon is the last field but one
+        kills = self.rows["kills"]
+        kills[begin:] = [(*k[:-2], "operator" if k[3] in armed else k[-2], k[-1]) for k in kills[begin:]]
 
     def _round_row(self, series, key, start, live, last, atk, dfn, won, plant) -> None:
         row = dict.fromkeys(ROUND_FIELDS) | {

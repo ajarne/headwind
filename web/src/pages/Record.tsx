@@ -324,6 +324,13 @@ export function Record({ maps, record: r, error, retry }: Props) {
             <strong>Where an Operator will stand.</strong> {left(r.habits.post)} of a favourite post is left. Whether one is in
             hand can be forecast, but only roughly: {offBy(operator)}.
           </li>
+          {r.firstKill.left && (
+            <li>
+              <strong>How first duels with an Operator go.</strong> Teams that had the first kill in{' '}
+              {percent(r.firstKill.left.sheet)} of their rounds with one had it in {percent(r.firstKill.left.next)} of those in
+              the next match, like everybody else ({percent(r.firstKill.left.normal)}).
+            </li>
+          )}
           <li>
             <strong>Fights particular to one opponent.</strong> In our trials their own fights did not improve the storm map for
             their next match. It is the same against everyone; what they repeat is what differs.

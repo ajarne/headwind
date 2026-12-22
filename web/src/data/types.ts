@@ -306,6 +306,14 @@ interface Ratio {
   range: [number, number];
 }
 
+export interface FirstKills {
+  /** shot: the Operator itself opened the round. fell: its holder was the first to die */
+  with: { rounds: number; first: number; won: number; shot: number; fell: number };
+  without: { rounds: number; first: number; won: number };
+  first: { more: number; low: number; high: number };
+  won: { more: number; low: number; high: number };
+}
+
 export interface TrackRecord {
   data: { lastMatch: string; series: number; maps: number; rounds: number; positions: number; casts: number; hits: number };
   sight: Record<string, { fights: number; open: number; quietOpen: number; floorOnly: number; auc: number }>;
@@ -322,6 +330,9 @@ export interface TrackRecord {
   };
   routes: Record<string, RouteRecord[]>;
   passersBy: { expected: number; found: number; low: number; high: number };
+  /** what an Operator does to the start of a round when both teams can buy everything, over all teams, and how much of one
+   * team's share of first kills is left in its next match */
+  firstKill: Record<'dfn' | 'atk', FirstKills> & { left: Survival | null };
   wires: {
     lines: number;
     best: number;

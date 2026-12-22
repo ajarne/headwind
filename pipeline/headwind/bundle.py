@@ -305,6 +305,7 @@ def team_bundle(team: str, name: str, scouts: Scouts) -> dict | None:
         arrays[side] = small_walks(tr, mine["row"].to_numpy(), slice(0, 10), False)
         arrays[f"{side}Casts"] = casts.on_tape(name, side, tr, mine)
         arrays[f"{side}Guns"] = casts.guns(side, tr, mine)
+        arrays[f"{side}Shots"] = casts.shots(name, side, tr, mine)
         meta[side] = tape_info(tr, mine, team, side, names) | {
             "setups": setup_report(name, side, team, mine, scouts, picks, when),
             "check": hindcast(name, side, team, scouts),

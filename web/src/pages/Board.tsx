@@ -421,6 +421,7 @@ export function Board({ match, index, record, link, go, team }: Props) {
           record={attacking ? record?.habits.any.product : record?.habits.any.attack}
           given={record?.habits[attacking ? 'setup' : 'opening']}
           posts={record?.habits.post}
+          duels={record?.firstKill.dfn}
           operator={defence?.operator}
           lines={field === 'operator'}
           onLines={(on) => setField(on ? 'operator' : 'contact')}

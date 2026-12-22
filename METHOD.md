@@ -114,6 +114,23 @@ longest stay counts as the post. *Aggressive* means that a defender with the gun
 "Normal" is the share among other teams' rounds with the same agent in the 120 days before, steadied by 30 rounds' worth of the
 long-run share, because patches change what is common.
 
+### First kills with an Operator
+
+The page also says how the rounds with an Operator began. `first_kill.py` counts rounds in which both teams could buy everything and the other one had no Operator.
+
+| Defenders | Rounds | First kill | Won |
+| --- | --- | --- | --- |
+| with an Operator | 7,311<!--=firstKill.dfn.with.rounds:,--> | 59.3%<!--=firstKill.dfn.with.first:.1%--> | 52.0%<!--=firstKill.dfn.with.won:.1%--> |
+| without | 13,728<!--=firstKill.dfn.without.rounds:,--> | 53.2%<!--=firstKill.dfn.without.first:.1%--> | 49.6%<!--=firstKill.dfn.without.won:.1%--> |
+| points more | | 6.1<!--=firstKill.dfn.first.more:.1pt--> (4.6<!--=firstKill.dfn.first.low:.1pt--> to 7.4<!--=firstKill.dfn.first.high:.1pt-->) | 2.4<!--=firstKill.dfn.won.more:.1pt--> (0.7<!--=firstKill.dfn.won.low:.1pt--> to 3.9<!--=firstKill.dfn.won.high:.1pt-->) |
+
+The ranges hold 95%<!--by hand--> of what comes out when whole matches are drawn again and again. In 22%<!--=firstKill.dfn.with.shot--> of these rounds the Operator itself opened the fight, in 10%<!--=firstKill.dfn.with.fell--> its holder was the
+first to die. A team with an Operator had the money for one, so this is what goes along with the gun and not what buying it would cause.
+
+One team’s share is another matter. Defenders whose tape was far above normal, with the first kill in 81%<!--=firstKill.left.sheet--> of their Operator rounds, had it in 62%<!--=firstKill.left.next--> of those in the next match. Normal was
+59%<!--=firstKill.left.normal-->. That leaves 13%<!--=firstKill.left.survives--> of the lead, and nothing at all is within the range (-10%<!--=firstKill.left.low--> to 32%<!--=firstKill.left.high-->). So the page gives the count and says not to plan on it. The arrows on the map are
+all kills with the gun, from the holder to the one who fell.
+
 ### Rounds with it
 
 The strip under the headline has a box for every round of defence on tape, newest match first: full if the setup was there, empty if not. The round behind **See it in
@@ -345,6 +362,7 @@ earlier one on average, at worst 4.7<!--=wires.worstGap:.1pt-->. A team's own ra
   all teams. The early positions table lets a coach see the pull towards other teams. On a defensive full buy with an Operator,
   the holder's most frequent zone from five to twelve seconds counts as their post, given at least three half-second observations.
   The table shows up to three posts observed on tape. Each post has a separate estimate.
+* **How a team's first duels with an Operator go.** 13%<!--=firstKill.left.survives--> of a lead is left in the next match, see [chapter 4](#first-kills-with-an-operator).
 * **Weighting recent rounds more on the storm map.** Maps change less than teams do; all weightings we tried were worse than none.
 * **A promise for smokes.** We had one ("this smoke turns 29%<!--by hand--> into 17%<!--by hand-->"), then only the share of sight lines a smoke hides, then neither.
   The feed does not say where smokes land, so nothing could check it.

@@ -164,6 +164,13 @@ test('the utility map says who has the Operator, how often, and how far forward'
   await expect(page).toHaveURL(/show=operator/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^An Operator in \d+ of \d+ full buys\.$/);
   await expect(page.getByText(/The holder goes past their own barrier before 1:20 in \d+ of \d+: /)).toBeVisible();
+  // how those rounds began, next to what holds for everybody, and the kills as arrows
+  await expect(page.locator('.first-kills')).toContainText(
+    /the first kill was theirs in \d+ of \d+ rounds, without it in \d+ of/,
+  );
+  await expect(page.locator('.first-kills')).toContainText(/Over all defenders it is \d+% with an Operator and \d+% without\./);
+  await expect(page.locator('.first-kills')).toContainText(/Arrows on the map: (all \d+ kills|its only kill)/);
+  await page.getByRole('checkbox', { name: 'Kills with it' }).uncheck();
   // and a link takes the whole question along
   await page.reload();
   await expect(page.getByRole('button', { name: 'Operator' })).toHaveAttribute('aria-pressed', 'true');
