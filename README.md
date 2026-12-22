@@ -10,6 +10,11 @@ and what to do if they surprise you. Every number was tested on matches it had n
 
 ![The forecast for FlyQuest Red on Haven: the expected wall, two calls, all 100 rounds of their tape as a strip, and the map with the risk of a fight, their setups and the planned way in](docs/images/forecast.jpg)
 
+![A round behind the number: four of Cloud9 GC wait at Viper's wall outside A, move, and fall within three seconds](docs/images/round.webp)
+
+*Every number leads back to its rounds. In this one, on July 20, four of Cloud9 GC wait at the wall that FlyQuest Red put up in 84 of 88 rounds
+with Viper.*
+
 ## Try it in two minutes
 
 1. **[Forecast](https://ajarne.github.io/headwind/#/forecast?map=haven&vs=52324)**. The sentence at the top is what to expect, the two
