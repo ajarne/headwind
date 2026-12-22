@@ -354,6 +354,14 @@ button.tag:hover {
   display: contents;
 }
 
+/* beside the names of the pages there is no room for them yet */
+@media (min-width: 1080px) and (max-width: 1179px) {
+  .keys {
+    top: var(--bar);
+    height: auto;
+  }
+}
+
 .keys label {
   display: flex;
   gap: 0.5rem;

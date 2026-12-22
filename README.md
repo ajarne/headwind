@@ -21,14 +21,15 @@ with Viper.*
    cards under it are the call and the switch. Every box in the strip is a round on tape, tap one to watch it. Change the opponent, the
    map, the side or how many go together in the sentence above, and everything follows. Ask *what if they bring Cypher?* further down.
 2. **[Utility map](https://ajarne.github.io/headwind/#/utility?map=haven&vs=52324)**. Everything they placed, threw or carried in
-   those rounds, at once: traps, cameras, walls, recon, smokes, stalls, flashes, and where their **Operator** and **Odin** stand. Filter by
+   those rounds, at once: traps, cameras, walls, recon, smokes, stalls, flashes, where their **Operator** and
+   **Odin** stand, and every kill with the Operator as an arrow. Filter by
    ability, player, match and time in the round. A tap on a place gives the count: *77 of 100 rounds*. The clock plays all rounds on top of
    each other.
 3. **[Briefing](https://ajarne.github.io/headwind/#/briefing?map=haven&vs=52324)**. The same in a minute, spoken, with captions and the map
    moving along. It prints on one page for the team room.
 4. **Scout yourselves.** Choose Cloud9 or Cloud9 GC as the opponent and see what others can prepare for.
 
-![The Operator on the utility map: 36 of 76 full buys, nearly always with edith, past their own barrier before 1:20 in 22 of 36 rounds, and where the holder stood](docs/images/operator.jpg)
+![The Operator on the utility map: 36 of 76 full buys, nearly always with edith, past their own barrier before 1:20 in 22 of 36 rounds, where the holder stood, and an arrow for each of the 21 kills with it](docs/images/operator.jpg)
 
 ![The utility map: 565 things FlyQuest Red placed in 100 rounds as dots, heat where a round had one within four metres, and a list with counts for every match](docs/images/utility.jpg)
 
@@ -54,7 +55,7 @@ fell from 16.9<!--=replay.tape.maePoints:.1f--> to 11.7<!--=replay.headwind.maeP
 
 **What to be careful about.** Tape older than four months says hardly more than what everybody does, and the app says so. A quiet way in
 means less contact, it does not promise a round: we looked for a link between planned routes and wins and found none that holds. A
-favourite spot of an Operator rarely survives to the next match, so the utility map shows it as history and not as a forecast.
+favourite spot of an Operator rarely survives to the next match, and neither does the way its first duels went, so the utility map shows both as history and not as a forecast.
 [METHOD.md](METHOD.md) has all limits, and what did not work.
 
 ## Run it

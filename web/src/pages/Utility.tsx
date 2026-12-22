@@ -260,7 +260,7 @@ function Used({ index, record, link, go, match, team, side, tape, used, from }: 
                       ? `${ask.show === 'odin' ? 'Odin' : 'Operator'} rounds with the holder within 4 m by ${show(WATCH)}, in %`
                       : 'Rounds with one within 4 m, in %'
                   }
-                  marks={guns ? 'Everybody who had it, all rounds at once' : 'Each one of them'}
+                  marks={guns ? 'Holders, all rounds at once' : 'Each one of them'}
                   kills={ask.show === 'operator' && (result as GunAnswer).kills.length ? 'Kills with it' : undefined}
                   streaks={guns}
                 />
