@@ -105,8 +105,14 @@ function Used({ index, record, link, go, match, team, side, tape, used, from }: 
   useEffect(rest, [rest]);
   const byHand = {
     ...clock,
-    seek: (second: number) => (setStill(false), seek(second)),
-    toggle: () => (setStill(false), toggle()),
+    seek: (second: number) => {
+      setStill(false);
+      seek(second);
+    },
+    toggle: () => {
+      setStill(false);
+      toggle();
+    },
   };
   const result = useMemo(
     () => (guns ? gun(ground, side, used, tape, from, ask) : answer(ground, index.abilities, side, used, from, ask)),

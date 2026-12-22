@@ -1,0 +1,25 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/src/pages/Utility.tsx</file>
+  <line>108</line>
+  <module>web</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/pages/Utility.tsx" />
+  <problem_class id="CommaExpressionJS" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Comma expression</problem_class>
+  <description>Comma expression</description>
+  <highlighted_element>,</highlighted_element>
+  <language>JavaScript</language>
+  <offset>46</offset>
+  <length>1</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/src/pages/Utility.tsx</file>
+  <line>109</line>
+  <module>web</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/pages/Utility.tsx" />
+  <problem_class id="CommaExpressionJS" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Comma expression</problem_class>
+  <description>Comma expression</description>
+  <highlighted_element>,</highlighted_element>
+  <language>JavaScript</language>
+  <offset>34</offset>
+  <length>1</length>
+</problem>
+</problems>

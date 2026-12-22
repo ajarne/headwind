@@ -1,0 +1,11 @@
+Starting up WebStorm 2026.3.2 (build WS-263.9005.87)…done.
+Inspecting with the 'Receipts' profile
+Done.
+
+stale.md: The record says 12, not 11
+stale.md: The record says 44%, not 45%
+stale.md: The record says 16,477, not 16,470
+nowhere.md: The record has no number at miss.theirs
+nowhere.md: The record has no number at wins.7
+loose.md: Where does 12.2 points come from?
+loose.md: Where does 44% come from?

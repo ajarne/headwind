@@ -34,8 +34,11 @@ after every change of a document and to leave none. Then *the record says 12, no
 The plugin is Java, the numbers are written by Python, and both have to agree on every tie and every thousands separator. The part that does the writing uses no class of the
 IDE, so [its test](jetbrains/tests/dev/headwind/receipts/ReceiptsTest.java) runs without one and goes over all numbers of these documents, and over the three hundred of our entry for
 League of Legends, which uses the same receipts. [One command](jetbrains/build.py) builds the plugin with the compiler and the libraries of an installed IDE, without a download. JetBrains’ own
-[plugin verifier](https://github.com/JetBrains/intellij-plugin-verifier) calls the result [compatible](jetbrains/evidence/compatible.md) with IntelliJ IDEA and PyCharm 2026.2.4 and 2026.3.2, without any use of deprecated or internal API. The
-next exam is `--verify`: the IDE inspects five documents with seven planted mistakes, and has to find those seven and nothing else. It has not been run yet.
+[plugin verifier](https://github.com/JetBrains/intellij-plugin-verifier) calls the result [compatible](jetbrains/evidence/compatible.md) with IntelliJ IDEA and PyCharm 2026.2.4 and 2026.3.2, without any use of deprecated or internal API.
+
+**What happens when an agent edits the wrong number?** On December 22, Codex ran the plugin inside WebStorm 2026.3.2 in command-line inspection mode. It [caught all seven planted mistakes](jetbrains/evidence/verified.txt). Then we copied the actual documents of both scouting tools into a temporary project. We changed the raw error in Headwind and the opening-ban result in First Clear, leaving each source reference intact. WebStorm [flagged exactly the two edits](jetbrains/evidence/review.txt) and left the originals clear. [Repeat the check](jetbrains/README.md#check-both-projects). The run exercised IDE inspections. Interactive quick fixes and the agent connection remain untested.
+
+WebStorm also [flagged two comma expressions](docs/webstorm/utility-before.xml) in the new utility map. We separated the playback and seek actions from the state change that dismisses the initial overview. The shared inspection profile now clears both handlers.
 
 ## The plugin we threw away
 

@@ -48,8 +48,17 @@ percentages, points, thousands and ties to the even digit. The last line runs Je
 [plugin verifier](https://github.com/JetBrains/intellij-plugin-verifier). It calls the plugin [compatible](evidence/compatible.md) with IntelliJ IDEA and
 PyCharm, both 2026.2.4 and 2026.3.2, and lists no use of deprecated, experimental or internal API.
 
-What is missing is a report of the second line. It lets the IDE inspect five documents with seven planted mistakes, and only those seven may be
-found. Until that report lies in [evidence](evidence), take the plugin for what it is: written, tested without an IDE and compatible, but not yet used in one.
+WebStorm 2026.3.2 ran the second command on December 22, 2026. Its [report](evidence/verified.txt) lists exactly seven planted mistakes in five documents. The three Headwind documents passed cleanly.
+
+## Check both projects
+
+With First Clear checked out alongside Headwind, run this from Headwind on macOS.
+
+```sh
+python3 jetbrains/review_pair.py /Applications/WebStorm.app ../first-clear
+```
+
+[The test](review_pair.py) runs WebStorm in an isolated profile against disposable copies. It changes Headwind's 18 to 17 and First Clear's 1.75 to 1.74, retaining each annotation. [The result](evidence/review.txt) must contain exactly two corrections across all files, including clean controls. This exercises the inspections without opening the editor or changing either checkout.
 
 | | |
 | --- | --- |

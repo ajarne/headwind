@@ -1,0 +1,3 @@
+first-clear/edited/README.md The record says 1.75, not 1.74
+headwind/edited/README.md The record says 18, not 17
+Both changed claims were caught. No findings on the originals.
