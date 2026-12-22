@@ -25,7 +25,8 @@ our entry for League of Legends, uses the same receipts with other settings.
 
 The IDEs have an MCP server that gives a coding agent the problems of a file, as the inspections see them. That is the second reader we had in
 mind: an agent that writes a sentence about a result should get *the record says 12, not 13* before a person reads it. Turn it on under
-**Settings, Tools, MCP Server**, connect the agent, and tell it in the [guidelines](../AGENTS.md) to ask for the problems of every document it changed.
+**Settings, AI, MCP Server** (before 2026.3 under **Tools**), connect the agent, and tell it in the [guidelines](../AGENTS.md) to ask for the problems of
+every document it changed: `lint_files` for warnings and errors, `get_file_problems` for errors only.
 
 ## Install
 
