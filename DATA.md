@@ -6,32 +6,42 @@ The official GRID telemetry of the hackathon: 857 VALORANT series from 2025 and 
 `cloud9esports/stl-hackathon-2026-grid-starter`. From each series the pipeline uses the live event feed and the
 ability supplement. League of Legends files are not used.
 
-## What is not in this repository, and never may be
+## What may be shown
 
-Keep the feeds, parquet tables, terrain, tracks and forecast files for real teams out of version control. The pipeline builds
-these files locally. The repository's `.gitignore` covers the working folders and file types.
+The licence of the data is in the starter repository (`LICENSE.md`). In short, and this is our reading of it, not legal advice: the data may be used to build
+and show a project for the hackathon, and GRID's own files may not be passed on.
 
-| Where | What | Size |
+What that means for a public demo was asked on the hackathon's forum, and the organisers answered in writing in December 2026:
+
+* Derived statistics are a permitted use, and a hosted demo that shows them works ([topic 45930](https://cloud9.devpost.com/forum_topics/45930)).
+* Data points may be shown in any form ([topic 46045](https://cloud9.devpost.com/forum_topics/46045)).
+* Demo, repository and video may be open to everybody, team names included ([topic 46150](https://cloud9.devpost.com/forum_topics/46150)).
+* GRID's own files, and anything from which they could be put together again, stay out of a repository.
+
+So the [public app](https://ajarne.github.io/headwind/) shows real teams. This repository holds the code, the totals and a made-up league.
+
+| Where | What | Who may see it |
 | --- | --- | --- |
-| `STL_DATA_DIR` | your clone of the starter repository | 1.4 GB |
-| `HEADWIND_CACHE` (default `.cache/`) | tables, maps, tracks | 0.5 GB |
-| `web/public/data/` | what the browser loads | 29 MB |
+| `STL_DATA_DIR` | your clone of the starter repository, 1.4 GB | whoever has access to it |
+| `HEADWIND_CACHE` (default `.cache/`) | tables, maps, tracks, 0.5 GB | nobody else |
+| `web/public/data/`, and `data/` in a built site | what the browser loads, 31 MB | shown in the demo, not committed to `main` |
 
-## What a published site carries
+`.gitignore` and a [check in CI](.github/workflows/ci.yml) keep the first two and `web/public/data/` out of the history.
 
-`npm run build` copies the practice league, aggregate track record, icon and notices from `web/public/`. If licensed forecasts
-are present, [the build plugin](web/scripts/forecasts.ts) encrypts them with AES-GCM and uses opaque file names. Anyone with
-the private link can read the forecasts. Share it only with authorised recipients and keep the build log and `web/.key`
-private. Without the link, the site defaults to the practice league.
+## What the public forecasts hold
 
-`npm run build:open` copies the forecasts as they are, for a look on your own machine. It writes to `web/dist-open`, never to the
-folder that gets uploaded.
+* For every team and map the forecasts, and in which of the rounds on tape a setup happened.
+* The rounds on tape, up to eight matches for each team and map: where the ten players stood, once a second and in whole metres, who won, the seconds of the first fight and of
+  the plant, and every use of an ability with its place and second. That is what the replay and the utility map draw.
+* The maps, reconstructed from telemetry, and tables with the chance of a first fight.
+
+A feed cannot be put together again from it: there are no events, shots, weapons, prices or scores in it.
 
 ## What is in this repository
 
 * `web/public/record.json`: totals over all matches, the numbers on the Track record page. No match, team or player
   can be read from it.
-* `docs/images/` contains screenshots of the practice comparison, scouting views and aggregate record.
+* `docs/images/`: pictures of the app with real matches, as in the demo.
 * `web/public/practice/`: a made-up league on a made-up map (`pipeline/headwind/practice.py`). The app falls back to it,
   so it runs right after cloning.
 * `contract/`: a made-up map that checks that the Python and the TypeScript planner agree.

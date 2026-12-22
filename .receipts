@@ -1,0 +1,4 @@
+# Where the numbers in these documents come from. Read by the plugin in jetbrains/.
+record = web/public/record.json
+default = .0%
+files = README.md, METHOD.md, AI_SHOWCASE.md

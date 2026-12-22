@@ -1,8 +1,6 @@
-# What AI tools in JetBrains IDEs should not read (they may still; never rely on this alone, see AGENTS.md).
-# The key that opens the real forecasts, the forecasts themselves, and the match data with everything made from it.
-web/.key
+# What AI tools in JetBrains IDEs should not read (they may still; never rely on this alone, see AGENTS.md):
+# the forecasts for real teams, and the match data with everything made from it.
 web/public/data/
 web/dist/
-web/dist-open/
 .cache/
 .practice/

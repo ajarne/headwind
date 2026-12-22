@@ -4,6 +4,16 @@ on:
   pull_request:
 
 jobs:
+  licence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No match data in the repository
+        run: |
+          if git ls-files | grep -E '\.(zst|jsonl|parquet|npy|npz)$|^web/public/data'; then
+            echo "The data licence forbids these files, see DATA.md"; exit 1
+          fi
+
   pipeline:
     runs-on: ubuntu-latest
     defaults:

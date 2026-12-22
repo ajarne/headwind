@@ -9,8 +9,6 @@ stl-hackathon-2026-grid-starter/
 *.npy
 .cache/
 web/public/data/
-# the key to the encrypted forecasts of a published site
-web/.key
 
 # Python
 __pycache__/
@@ -22,8 +20,6 @@ __pycache__/
 # Node
 node_modules/
 dist/
-# a build with readable match data, for a look on this machine (npm run build:open)
-dist-open/
 web/test-results/
 web/playwright-report/
 *.tsbuildinfo

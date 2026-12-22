@@ -1,0 +1,29 @@
+<idea-plugin>
+  <id>dev.headwind.receipts</id>
+  <name>Receipts for Numbers</name>
+  <version>1.0.0</version>
+  <vendor url="https://github.com/ajarne/headwind">Headwind</vendor>
+  <idea-version since-build="262"/>
+  <description><![CDATA[
+    <p>Numbers in a README go stale, and nobody notices. With this plugin every number has a receipt: a hidden comment that says
+    which field of a results file it comes from and how it is written.</p>
+    <pre>the average miss fell to 12&lt;!--=habits.any.product.miss.forecast:.0pt--&gt; points</pre>
+    <ul>
+      <li>A number that differs from the results is an error. One keystroke writes the right one.</li>
+      <li>A percentage without a receipt is a warning that offers the fields it could come from.</li>
+      <li>Receipts fold to a tick, so the text stays readable. A click on the number opens the results at that field.</li>
+      <li>It works for coding agents, too: they read the same problems through the MCP server of the IDE.</li>
+    </ul>
+    <p>A file called <code>.receipts</code> in the project says where the results are. Without it the plugin does nothing.</p>
+  ]]></description>
+  <depends>com.intellij.modules.platform</depends>
+  <depends optional="true" config-file="receipts-markdown.xml">org.intellij.plugins.markdown</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <localInspection shortName="StaleNumber" displayName="Number differs from the record" groupName="Receipts for numbers"
+                     enabledByDefault="true" level="ERROR" implementationClass="dev.headwind.receipts.ReceiptInspection$Stale"/>
+    <localInspection shortName="LooseNumber" displayName="Number without a receipt" groupName="Receipts for numbers"
+                     enabledByDefault="true" level="WARNING" implementationClass="dev.headwind.receipts.ReceiptInspection$Loose"/>
+    <gotoDeclarationHandler implementation="dev.headwind.receipts.GoToRecord"/>
+    <platform.backend.documentation.targetProvider implementation="dev.headwind.receipts.ReceiptHover"/>
+  </extensions>
+</idea-plugin>

@@ -28,6 +28,8 @@ streams them once and keeps compact tables.
 * **Utility.** Casts come with the place and the aim of the caster. Traps, cameras and grenades that are put down at the crosshair
   are placed where the aim ray meets a wall or the floor, at most 12 m away. Where a thrown dart or flash lands is not in the feed;
   those are named after the place they come from.
+* **Benched players.** 64 maps list more than ten players, because substitutes sit on the bench. A player without an agent played no part, and stands behind the ten who
+  did. An earlier version gave some of their seats away, and those maps lost a starter.
 * **The morning of a match.** Both halves of a map, and all that is known about a team, are dated by the first round of the match. A
   forecast for the second half must not know the first one.
 
@@ -103,20 +105,24 @@ barrier drops count, because players move their traps around while they wait. A 
 is lobbed over roofs, so only its part of the map is known. Smokes that are placed on a map screen (Omen, Brimstone, Clove, Astra) are
 left out: the feed says where the caster stood, and that tells nobody anything.
 
+**The utility map** shows the same tape without a forecast. `casts.py` packs every use of an ability on the tape: round, player, ability, second and
+place. A list groups them by ability and place, and says in how many rounds with the agent it happened. Heat is the share of rounds with at least one of them within four
+metres, so a round counts once however often somebody throws there. Smokes of controllers who cast from far away are shown where the feed has them. For the Operator and the
+Odin the page says in how many full buys the team had one and who held it. The map shows where the holder stood from 1:35 until the first fight, at most until 1:20, and the
+longest stay counts as the post. *Aggressive* means that a defender with the gun went past the line of the barrier before 1:20. All filters choose rounds, nothing is weighted.
+
 "Normal" is the share among other teams' rounds with the same agent in the 120 days before, steadied by 30 rounds' worth of the
 long-run share, because patches change what is common.
 
-### How the two rounds are chosen
+### Rounds with it
 
-**Compare two rounds** offers setups seen on the team's tape with a forecast of at least 5%. The
-[selector](web/src/engine/drill.ts) considers only rounds with the agent on the same side of the same map. It finds the newest
-match with both an example and an exception, then pairs its latest example with the exception closest in round number.
-If the two cases only occur in different matches, it takes the latest of each and labels the difference. A setup needs both
-cases to appear in the menu. [Reversing every win and loss](web/tests/unit/drill.test.ts) leaves the pairing unchanged.
+The strip under the headline has a box for every round of defence on tape, newest match first: full if the setup was there, empty if not. The round behind **See it in
+round 12** is the most telling one: an example as close as possible to the usual spot and moment, from the newest match that has both an example and an exception.
+[Who won](web/tests/unit/drill.test.ts) plays no part in it.
 
-Both clips run through the first 30 seconds. Crosshairs mark the usual spot. Squares mark recorded uses of this ability up to
-that time, including uses elsewhere. A player can skip the usual spot and still cast the same ability. The two clips help a
-coach practise how to respond. They contribute no extra weight to the forecast.
+**Compare two rounds** pairs an example with an exception: rounds with the same agent on the same side, from the same match if there is one with both, and the nearest in
+round number. If the two only occur in different matches, it says so. Crosshairs mark the usual spot, squares the recorded uses up to that moment. The two clips
+show what the exception looks like. They have no weight in the forecast.
 
 ## 5. What is left next match
 
@@ -175,8 +181,8 @@ Most of the gain comes from the matches in which the agent stayed at home. There
 When the agent came it is 17.1<!--=habits.any.product.miss.came.sheet:.1pt--> against
 15.4<!--=habits.any.product.miss.came.forecast:.1pt-->.
 
-The headline selects up to two likely setups, favouring different places and habits that stand out from other teams. The detail
-compares tape with other teams in rounds with that agent. A hypothetical pick takes priority where it leads to a likely setup.
+The headline says the chance as rounds in ten, because nobody plans with 71%. The number itself stands below it. It takes the likeliest setup that stands out from other
+teams. The detail compares tape with other teams in rounds with that agent. A hypothetical pick takes priority where it leads to a likely setup.
 For an agent missing from the tape, the app uses other teams' rates. The tape covers up to eight matches on the map.
 
 In a row of the list, the forecast, the tape and the other teams all count the setup across all rounds.
@@ -192,12 +198,10 @@ point off. “Habits fade” means the forecast with the agent is more than a po
 fades, the sentence says which (“the second habit fades”). “Lately they have done it more” means their newest match with
 the agent had more of it than the tape as a whole. “Other teams do it more” compares the same agent across teams.
 
-The [language audit](web/tests/audit/check.ts) checks each opponent, map and side with tape. At each of three horizons it checks
-the headline and the spoken setup lines with no picks and with each single agent pick. It checks the numbers, agents and reasons
-against the setup rows, asking for an explanation for gaps of at least ten points. For route verdicts it checks every arrival
-offered by any site, including the default, with groups of one to five. It does this for the three horizons with no picks and
-up to two single picks at the first horizon. It compares the verdict with the contact rates, setup counts and costs. It runs on
-the functions that generate the words. Multiple picks, the rest of the page and the rest of the spoken report are outside that audit.
+The [language audit](web/tests/audit/check.ts) checks each opponent, map and side with tape. At each of three horizons it checks the headline, the number to plan on, both
+calls and the spoken lines, with no picks and with each single agent pick: the numbers, agents, places and reasons against the setup rows, the switch against a calculation of
+its own, and it asks for an explanation where tape and forecast are ten points apart or more. For route verdicts it checks every arrival offered by any site with groups of one
+to five. It runs on the functions that generate the words. Several picks at once and the rest of the page are outside that audit.
 `npm test` uses the practice league. `npm run audit` requires the licensed forecasts for a full local run.
 The audit prints counts. Failures write private diagnostics in a temporary directory. Set `HEADWIND_AUDIT_TEXT=1` to include
 the headlines and distinct verdicts there. Keep that file local and delete it after review.
@@ -240,37 +244,14 @@ well. The comparison counts setups with at least a 25% chance and counts a setup
 breakdown shows the round clock at arrival, contact and both setup costs. The lowest total before rounding determines the
 suggestion. These points rank the routes and can add up to more than a hundred.
 
-### Test the call
+### The switch: what would change the call?
 
-The main forecast can compare different arrival times. For this exercise, the [browser](web/src/engine/call.ts) takes the
-whole seconds reachable at **every** site and starts with the fastest shared arrival. It then holds one path per site fixed.
-Moving the slider changes only the assumed rate of one setup. Other setups keep their forecast rates and the usual 25%
-cutoff. The selected setup counts all the way down to zero, so the cutoff cannot create a sudden switch.
+A call for the easiest site is only as good as the setups it was planned around. So the [browser](web/src/engine/decide.ts) takes every setup with a
+chance of at least 25%, once as certainly there and once as missing, leaves the ways and everything else as they are, and looks which site is the easiest
+then. If that is another one, and easier by at least three points of contact, the setup is a switch. Among those the one that moves the comparison most is
+put on the second card, but a wall, a smoke or a camera goes before a wire or a bot: a team can see those as the round begins, and has to find these first.
 
-For each path, round the cost without that setup to hundredths of a point. Call it `absent`. For `present`, add 3,000
-hundredths if the path crosses the setup, 1,000 if the setup is only near the site, or zero otherwise. For each whole
-percentage `p` from 0 to 100, compare `absent × (100 − p) + present × p`. The first site listed wins an exact tie.
-Divide by 10,000 to display points. The exercise suggests rehearsing both routes when the gap is under two points.
-
-On the [fictional Harbour card](examples/harbour.headwind.json), two attackers reach either site at 1:27. A costs
-48.51 points. B costs 44.42 plus 10 times the assumed probability of the nearby wire. At 40% that gives 48.42,
-at 41% it gives 48.52 and at the forecast 58% it gives 50.22. The switch depends on the paths and the chosen weights.
-It says nothing about the odds of winning. The [WebStorm plugin](jetbrains/README.md) recomputes these comparisons from
-the card. The browser independently checks its contents against the current practice routes on import.
-
-### What if the call is wrong?
-
-For the current call, subtract the cheapest route cost at each candidate setup rate from the cost of keeping that call. The largest difference is its maximum regret. Each pairwise difference is affine, so the largest difference across all competitors occurs at 0% or 100%. The [browser](web/src/engine/call.ts) and [WebStorm](jetbrains/src/dev/headwind/RouteScore.java) choose 0% on an equal maximum and suppress the stress action at zero cost. The nearest switch answers a separate question and can be an exact tie. For the pre-round briefing we enumerate all 101 whole rates. This includes a middle site even if it never wins at either endpoint. Choose a route before the round. The assumed rate is a planning input.
-
-### A later target time
-
-The [timing check](web/src/engine/flex.ts) searches up to five later whole seconds. A fixed later site must lead at that time and beat every original site by at least one full cost point. Check the selected setup absent and certain, first with the other rates fixed, then with one additional setup rated at least 25% set to each extreme. Pairwise costs are affine in the selected rate, so those checks cover all its intermediate values. The one-point threshold and five-second cap are coaching choices.
-
-Previously a failure on the strongest apparent delay ended the search. Now each target competes on its weakest saving across the panel. Prefer the earlier time on a tie. A candidate’s original margin bounds its possible minimum, so the search can skip a candidate once the best minimum exceeds that bound.
-
-**Overlapping setups.** With at least two other eligible setups, also test every combination of absence and certainty. For a fixed walk, round contact to hundredths and add the integer utility weights. To minimise a rival’s cost minus the proposed site’s cost, turn on each setup whose weight is smaller for the rival. Leave the others out. This finds a worst case for each rival in linear time in the number of setups. Check every original route for savings and every later rival for leadership, including tie order. The [implementation](web/src/engine/joint.ts) gives a concrete failing combination. This separate calculation starts with rounded contact. Under the original panel we round each total after weighting, so either check can be more conservative by a hundredth.
-
-If the proposed target fails the overlap check, repeat both checks at the remaining targets. Rank acceptable alternatives by the minimum across both tests, preferring less delay. **Try** indicates that a fixed later site passed the applicable tests. **Keep** indicates no qualifying alternative. A rejected route stays available for inspection. These extremes can include impossible lineups. They describe sensitivity on existing paths under the chosen costs. They do not model joint probabilities, weaker setups, arrival costs from rotations, or time to plant. A path may arrive early and wait.
+If nothing changes the call, the card says that. The way on the second card is planned for its site like the first, with the setup taken for granted or left out.
 
 The planner caches legal steps separately for each site in source order. The order matters for ties.
 A graph adds two arrays of neighbor indices and costs plus row offsets. Indices and backpointers fit in
