@@ -2,6 +2,8 @@
 
     python3 jetbrains/build.py /Applications/WebStorm.app             # build and test, nothing is started
     python3 jetbrains/build.py /Applications/WebStorm.app --verify    # and let the IDE inspect documents with planted mistakes
+    python3 jetbrains/build.py /Applications/WebStorm.app --verifier verifier-cli-1.411-all.jar
+                                                                      # and let JetBrains' plugin verifier compare it with the IDE
 
 ``--verify`` starts the IDE without a window and with settings of its own in a temporary folder. The IDE must have been
 opened once before, so that its terms are accepted. The reports go to jetbrains/evidence.
@@ -143,10 +145,29 @@ def verify(ide: Path, plugin: bytes, sandbox: Path) -> None:
     (evidence / "verified.txt").write_text(text)
 
 
+def compare(ide: Path, jdk: Path, verifier: Path, plugin: Path, sandbox: Path) -> None:
+    """JetBrains' plugin verifier, the check of their Marketplace. It reads the plugin and the IDE and starts neither."""
+    report = sandbox / "verifier"
+    command = [jdk / "java", f"-Dplugin.verifier.home.dir={sandbox / 'cache'}", "-jar", verifier, "check-plugin", plugin, ide]
+    options = ["-offline", "-runtime-dir", jdk.parent, "-verification-reports-dir", report]
+    run = subprocess.run([*command, *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+    verdicts = sorted(report.rglob("verification-verdict.txt"))
+    require(run.returncode == 0 and verdicts, run.stdout[-3000:])
+    for file in verdicts:
+        verdict = file.read_text().strip()
+        # next to it lie lists of uses of deprecated, experimental and internal API, if there are any
+        also = [other.stem for other in sorted(file.parent.glob("*usages*.txt"))]
+        print(f"{file.relative_to(report).parts[0]}: {verdict}", *also, sep=", " if also else "")
+        require(verdict == "Compatible" and not also, "The plugin does not fit this IDE")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("ide", type=Path, help="an installed JetBrains IDE of 2026.2 or later")
     parser.add_argument("--verify", action="store_true", help="also let the IDE inspect documents with planted mistakes")
+    parser.add_argument(
+        "--verifier", type=Path, metavar="JAR", help="JetBrains' plugin verifier: compare the plugin with the IDE"
+    )
     args = parser.parse_args()
     ide = args.ide.expanduser().resolve()
     ide = ide / "Contents" if (ide / "Contents/bin").is_dir() else ide
@@ -166,6 +187,8 @@ def main() -> None:
         release.parent.mkdir(exist_ok=True)
         release.write_bytes(plugin)
         print(f"{release.relative_to(REPO)}, {len(plugin):,} bytes, SHA-256 {hashlib.sha256(plugin).hexdigest()}")
+        if args.verifier:
+            compare(ide, jdk, args.verifier.expanduser().resolve(), release, sandbox)
         if args.verify:
             verify(ide, plugin, sandbox)
 

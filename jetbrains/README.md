@@ -39,10 +39,13 @@ With Python 3.11 or later and an installed IDE, whose compiler and libraries are
 ```sh
 python3 jetbrains/build.py /Applications/WebStorm.app             # build, and test what needs no IDE
 python3 jetbrains/build.py /Applications/WebStorm.app --verify    # start the IDE without a window on planted mistakes
+python3 jetbrains/build.py /Applications/WebStorm.app --verifier verifier-cli-1.411-all.jar    # JetBrains' own check
 ```
 
 The first line also proves that the plugin (Java) and the pipeline (Python) write every number of these documents the same way:
-percentages, points, thousands and ties to the even digit.
+percentages, points, thousands and ties to the even digit. The last line runs JetBrains'
+[plugin verifier](https://github.com/JetBrains/intellij-plugin-verifier). It calls the plugin [compatible](evidence/compatible.md) with IntelliJ IDEA and
+PyCharm 2026.2.4 and lists no use of deprecated, experimental or internal API.
 
 | | |
 | --- | --- |

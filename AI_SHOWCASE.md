@@ -33,7 +33,8 @@ after every change of a document and to leave none. It reads *the record says 12
 
 The plugin is Java, the numbers are written by Python, and both have to agree on every tie and every thousands separator. The part that does the writing uses no class of the
 IDE, so [its test](jetbrains/tests/dev/headwind/receipts/ReceiptsTest.java) runs without one and goes over all numbers of these documents, and over the three hundred of our entry for
-League of Legends, which uses the same receipts. [One command](jetbrains/build.py) builds the plugin with the compiler and the libraries of an installed IDE, without a download. With
+League of Legends, which uses the same receipts. [One command](jetbrains/build.py) builds the plugin with the compiler and the libraries of an installed IDE, without a download. JetBrains’ own
+[plugin verifier](https://github.com/JetBrains/intellij-plugin-verifier) calls the result [compatible](jetbrains/evidence/compatible.md) with IntelliJ IDEA and PyCharm 2026.2.4, without any use of deprecated or internal API. With
 `--verify` the IDE then inspects five documents with seven planted mistakes, and has to find those seven and nothing else.
 
 ## The plugin we threw away
