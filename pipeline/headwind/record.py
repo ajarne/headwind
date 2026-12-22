@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import collections
 import datetime as dt
+import json
 import math
 
 import numpy as np
@@ -15,7 +16,7 @@ import polars as pl
 from scipy.stats import binom
 
 from . import contact, routes, scouting, stations, terrain, tracks
-from .config import CACHE, MAPS, PRACTICE, SETUP
+from .config import CACHE, MAPS, PRACTICE, REPO, SETUP
 from .container import to_json
 from .habits import Forecaster, Samples, reliability, score, survival
 from .reports import Reading, line_ups, once_locked, read
@@ -638,5 +639,7 @@ def build() -> dict:
     out["doors"] = {key: behind_door(m, *door) for m in MAPS for key, door in LOUD_DOORS.get(m, {}).items()}
     if not PRACTICE:
         out["otherLeague"] = other_league(samples)
+        # the stricter test runs on its own (docs/replay), its result belongs to the record
+        out["replay"] = json.loads((REPO / "docs/replay/verification.json").read_text())
     (CACHE / "record.json").write_text(to_json(out, 6))  # six decimals: documents round these numbers once more
     return out

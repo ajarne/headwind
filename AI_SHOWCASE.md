@@ -16,8 +16,8 @@ the average miss fell from 18<!--=habits.any.product.miss.sheet:.0pt--> to 12<!-
 
 `headwind docs` writes the current values in front of the comments and [a test](pipeline/tests/test_docs.py) compares them. That worked, and still a wrong number got through.
 In December an agent found that substitutes on the bench had taken the places of starters on 64 maps. It fixed the reader, rebuilt everything and refreshed all
-documents. The README went on saying that the stricter test ends at *11.68 points*. The new result was 11.69. Two sentences had been typed by hand, and a check of receipts
-cannot see a number that has none.
+documents. The README went on saying that the stricter test ends at *11.68<!--by hand--> points<!--by hand-->*. The new result was 11.69. Two sentences had been typed by hand, and a check of receipts
+cannot see a number that has none. (They have one now.)
 
 So the check moved into the editor, and learned to ask. **[Receipts for numbers](jetbrains/README.md)** is a plugin for every JetBrains IDE:
 
@@ -25,7 +25,7 @@ So the check moved into the editor, and learned to ask. **[Receipts for numbers]
 | --- | --- |
 | *The record says 12, not 13.* | An error. Alt+Enter writes the right number. |
 | *The record has no number at habits.any.product.mis.* | An error. An agent has made up a field, or renamed one. |
-| *Where does 44% come from?* | A warning. Alt+Enter offers the fields that would be written like this, those that fit the sentence first. |
+| *Where does 44%<!--by hand--> come from?* | A warning. Alt+Enter offers the fields that would be written like this, those that fit the sentence first. |
 | ✓ | Receipts fold to a tick, so the source reads like the page. |
 
 **An agent sees the same problems as a person.** The IDEs offer the problems of a file through their MCP server. The [guidelines](AGENTS.md) tell an agent that is connected to ask for them

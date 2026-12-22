@@ -44,7 +44,7 @@ No file in the data describes the maps, and we use none of Riot's artwork.
   used in scanners turn both into an opacity per cell.
 * **The barrier**: the edge of where defenders ever stood before it dropped.
 
-Refitted on the first 70% of matches, the scan calls 97.4%<!--=summary.sight.open:.1%--> of 251,104<!--=summary.sight.hits:,.0f--> later
+Refitted on the first 70%<!--by hand--> of matches, the scan calls 97.4%<!--=summary.sight.open:.1%--> of 251,104<!--=summary.sight.hits:,.0f--> later
 hits an open line. Reading walls off the floor plan alone explains 63%<!--=summary.sight.floorOnly-->, because people shoot over boxes
 and through windows.
 
@@ -61,7 +61,7 @@ together look five times safer than it is.
 6,000 square metres times 200 half seconds are far more cells than fights, so the estimate is built like a climate map, from coarse
 to fine: round clock, zone, zone at that time, spot in the zone, spot in that phase of the round. Each level says only how far it
 departs from the one above, and only as far as its own evidence carries (a Gamma prior worth a fixed number of fights). High numbers
-need 30 fights in the neighbourhood, or the forecast stops at 30%.
+need 30 fights in the neighbourhood, or the forecast stops at 30%<!--by hand-->.
 
 **People together.** A group of five is easier to run into than one player alone, above all in places that are quiet for others. One
 curve per group size, learned on the tuning matches, turns the risk of the field into theirs. Fives are rare: they make up two
@@ -76,7 +76,7 @@ percent of the time attackers spend before the first fight, and the app prints n
 71%<!--=summary.contact.auc--> of the time. Most of that is knowing the place. The same map without a clock gets
 70%<!--=summary.contact.aucPlace-->, a heatmap of kills 67%<!--=summary.contact.aucKills-->, the clock alone
 54%<!--=summary.contact.aucClock-->. On average over the maps it keeps its word from calm to rough. On a single map the rough places,
-those from 20% up, can be 20%<!--=contact.worstMap--> off.
+those from 20%<!--by hand--> up, can be 20%<!--=contact.worstMap--> off.
 
 **What it is not.** It says nothing about who wins the fight. Where contact is rarest, attackers get the first kill in
 47%<!--=contact.duels.0.won--> of equal full buys, in the roughest places in 43%<!--=contact.duels.3.won-->.
@@ -152,7 +152,7 @@ normal is all there is.
 
 **Setups belong to a player in a team.** When the player who did it most has the agent again, 66%<!--=habits.setup.byHand.same.survives-->
 of a setup that stands out on tape is left a match later. With somebody else on the agent it is
-25%<!--=habits.setup.byHand.other.survives--> (95% range 20%<!--=habits.setup.byHand.other.low--> to
+25%<!--=habits.setup.byHand.other.survives--> (95%<!--by hand--> range 20%<!--=habits.setup.byHand.other.low--> to
 30%<!--=habits.setup.byHand.other.high-->). And when a player takes the agent to a new team, 37%<!--=habits.setup.byHand.moved.survives-->
 goes along (26%<!--=habits.setup.byHand.moved.low--> to 49%<!--=habits.setup.byHand.moved.high-->). For what an attack opens with it is
 63%<!--=habits.opening.byHand.same.survives-->, 23%<!--=habits.opening.byHand.other.survives--> and
@@ -181,19 +181,19 @@ Most of the gain comes from the matches in which the agent stayed at home. There
 When the agent came it is 17.1<!--=habits.any.product.miss.came.sheet:.1pt--> against
 15.4<!--=habits.any.product.miss.came.forecast:.1pt-->.
 
-The headline says the chance as rounds in ten, because nobody plans with 71%. The number itself stands below it. It takes the likeliest setup that stands out from other
+The headline says the chance as rounds in ten, because nobody plans with 71%<!--by hand-->. The number itself stands below it. It takes the likeliest setup that stands out from other
 teams. The detail compares tape with other teams in rounds with that agent. A hypothetical pick takes priority where it leads to a likely setup.
 For an agent missing from the tape, the app uses other teams' rates. The tape covers up to eight matches on the map.
 
 In a row of the list, the forecast, the tape and the other teams all count the setup across all rounds.
 Once somebody asks “what if they bring Viper?”, the agent is taken for granted, and all three count rounds with Viper.
-The headline gives one number, the chance over all rounds, where the agent is at least 80% likely. Where the agent may well stay at
-home it gives two ("If they bring Viper (26% likely), expect the wall in 98% of rounds"), because "in 26% of rounds" would be true of
-no match. For picks and setups, values that would round to 100% read 99% in a list and “nearly every round” in a headline.
-The highest class on the track record is about 90%. Actual counts keep their 100%.
+The headline gives one number, the chance over all rounds, where the agent is at least 80%<!--by hand--> likely. Where the agent may well stay at
+home it gives two ("If they bring Viper (26%<!--by hand--> likely), expect the wall in 98%<!--by hand--> of rounds"), because "in 26%<!--by hand--> of rounds" would be true of
+no match. For picks and setups, values that would round to 100%<!--by hand--> read 99%<!--by hand--> in a list and “nearly every round” in a headline.
+The highest class on the track record is about 90%<!--by hand-->. Actual counts keep their 100%<!--by hand-->.
 
 For a gap of more than two points from their tape with the agent, the headline says which way the number moved. It names a
-reason where one can be checked. “Viper is 89% likely to come” appears if the agent may stay at home and that takes more than a
+reason where one can be checked. “Viper is 89%<!--by hand--> likely to come” appears if the agent may stay at home and that takes more than a
 point off. “Habits fade” means the forecast with the agent is more than a point below the tape with the agent. Where only one of two
 fades, the sentence says which (“the second habit fades”). “Lately they have done it more” means their newest match with
 the agent had more of it than the tape as a whole. “Other teams do it more” compares the same agent across teams.
@@ -209,7 +209,7 @@ the headlines and distinct verdicts there. Keep that file local and delete it af
 **Further ahead.** For a month or three months ahead, the model uses a longer gap. We keep each agent rate and each setup rate
 given the agent between the preceding forecast and the rate for other teams. These are separate bounds. Their product can move
 either way, as can an estimate updated after a hypothetical pick. The model has seen few cases that far out. On the practice league it let
-habits grow by being left alone, and on the real league it moved 7% of setup forecasts and a quarter of agent forecasts up to three
+habits grow by being left alone, and on the real league it moved 7%<!--by hand--> of setup forecasts and a quarter of agent forecasts up to three
 and nine points away from what others do. Nothing on the track record supports that, so it is cut back
 ([`reports.toward`](pipeline/headwind/reports.py)).
 
@@ -240,14 +240,14 @@ One sweep gives the best way for every arrival time at once. What the opponent i
 the chance that it is there. Between sites the app compares contact and setups together. A setup in the way counts as much as thirty
 points of contact times its chance, one around the site as ten. These weights are coaching judgements. Where another
 site is quieter or less guarded and less than five points behind, the app calls it a close call. The five points are a judgement as
-well. The comparison counts setups with at least a 25% chance and counts a setup crossed on the way only once. The on-screen
+well. The comparison counts setups with at least a 25%<!--by hand--> chance and counts a setup crossed on the way only once. The on-screen
 breakdown shows the round clock at arrival, contact and both setup costs. The lowest total before rounding determines the
 suggestion. These points rank the routes and can add up to more than a hundred.
 
 ### The switch: what would change the call?
 
 A call for the easiest site is only as good as the setups it was planned around. So the [browser](web/src/engine/decide.ts) takes every setup with a
-chance of at least 25%, once as certainly there and once as missing, leaves the ways and everything else as they are, and looks which site is the easiest
+chance of at least 25%<!--by hand-->, once as certainly there and once as missing, leaves the ways and everything else as they are, and looks which site is the easiest
 then. If that is another one, and easier by at least three points of contact, the setup is a switch. Among those the one that moves the comparison most is
 put on the second card, but a wall, a smoke or a camera goes before a wire or a bot: a team can see those as the round begins, and has to find these first.
 
@@ -308,8 +308,8 @@ earlier one on average, at worst 4.7<!--=wires.worstGap:.1pt-->. A team's own ra
 
 ## 8. How the checks work
 
-* **Contact, routes, walls, wires**: learned on the first 70% of each map's rounds in order of time, cut between matches, scored on the
-  rest. Kernel widths, priors and group curves were chosen before on the first half of the calendar for fitting and the next 20% for
+* **Contact, routes, walls, wires**: learned on the first 70%<!--by hand--> of each map's rounds in order of time, cut between matches, scored on the
+  rest. Kernel widths, priors and group curves were chosen before on the first half of the calendar for fitting and the next 20%<!--by hand--> for
   choosing.
 * **Habits and agents**: learned on the first half of the calendar, scored on the second. What goes into the model was chosen inside
   the first half.
@@ -346,14 +346,14 @@ earlier one on average, at worst 4.7<!--=wires.worstGap:.1pt-->. A team's own ra
   the holder's most frequent zone from five to twelve seconds counts as their post, given at least three half-second observations.
   The table shows up to three posts observed on tape. Each post has a separate estimate.
 * **Weighting recent rounds more on the storm map.** Maps change less than teams do; all weightings we tried were worse than none.
-* **A promise for smokes.** We had one ("this smoke turns 29% into 17%"), then only the share of sight lines a smoke hides, then neither.
+* **A promise for smokes.** We had one ("this smoke turns 29%<!--by hand--> into 17%<!--by hand-->"), then only the share of sight lines a smoke hides, then neither.
   The feed does not say where smokes land, so nothing could check it.
 * **Forecasts for half a year ahead.** We offered them until the test showed that they were no better than what everybody does.
 * **Asking whether a player has left.** Two clues about the player behind an agent, missing from the team's latest match and how often
   they had picked it lately, won our trial and we praised them. On the exam the forecast was no better with them (log loss 0.3332
   with, 0.3325 without), so they are gone. The app shows who has left and leaves the number alone.
-* **"Closer than the tape in 70% of cases."** True, and the wrong thing to count: taking a tenth off every number on the tape is closer
-  in 68%. We now say how many points off we are.
+* **"Closer than the tape in 70%<!--by hand--> of cases."** True, and the wrong thing to count: taking a tenth off every number on the tape is closer
+  in 68%<!--by hand-->. We now say how many points off we are.
 
 ## 10. What we do not know
 

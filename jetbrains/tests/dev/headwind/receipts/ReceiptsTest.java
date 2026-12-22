@@ -86,7 +86,7 @@ public final class ReceiptsTest {
                 ```sh
                 echo 77%
                 ```
-                Then 1,234 percentage points, and 7 points.
+                Then 1,234 percentage points, and 7 points<!-- a source -->.
                 """;
         same("[12%, 3.5, 1,234, 7]", Receipts.loose(text).stream().map(Receipts.Loose::shown).toList());
         for (Receipts.Loose n : Receipts.loose(text)) same(n.shown(), text.substring(n.start(), n.end()));

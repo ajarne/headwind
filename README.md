@@ -44,8 +44,8 @@ how it did.
 
 ![What was said and what happened: the tape lies below the line, Headwind on it](docs/images/record.jpg)
 
-A [stricter replay](docs/replay/README.md) froze the maps and all place names early and forecast 198 later series<!--by hand-->. The miss
-fell from 16.9 to 11.7 points<!-- docs/replay/verification.json -->.
+A [stricter replay](docs/replay/README.md) froze the maps and all place names early and forecast 198<!--=replay.series:.0f--> later series. The miss
+fell from 16.9<!--=replay.tape.maePoints:.1f--> to 11.7<!--=replay.headwind.maePoints:.1f--> points.
 
 **What to be careful about.** Tape older than four months says hardly more than what everybody does, and the app says so. A quiet way in
 means less contact, it does not promise a round: we looked for a link between planned routes and wins and found none that holds. A

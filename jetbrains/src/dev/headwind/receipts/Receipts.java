@@ -37,6 +37,8 @@ final class Receipts {
     /** Code, links and comments are not prose. */
     private static final Pattern NOT_PROSE =
             Pattern.compile("(?ms)^```.*?^```|`[^`\\n]*`|\\]\\([^)\\s]*\\)|<!--.*?-->|<[a-z/][^>]*>");
+    /** Stands for what is not prose. No letter and no digit, so that a word before it still ends there. */
+    private static final char HIDDEN = '\u0001';
     /** Written behind a number that is meant to be a plain word, such as 100% or the 50% of a coin. */
     static final String BY_HAND = "<!--by hand-->";
 
@@ -66,7 +68,7 @@ final class Receipts {
             // a receipt and the note "by hand" stay visible, they belong to the number before them
             if (text.subSequence(other.start(), other.end()).toString().startsWith("<!--=")) continue;
             if (text.subSequence(other.start(), other.end()).toString().equals(BY_HAND)) continue;
-            for (int i = other.start(); i < other.end(); i++) if (prose.charAt(i) != '\n') prose.setCharAt(i, '_');
+            for (int i = other.start(); i < other.end(); i++) if (prose.charAt(i) != '\n') prose.setCharAt(i, HIDDEN);
         }
         List<Loose> found = new ArrayList<>();
         Matcher number = NUMBER.matcher(prose);
