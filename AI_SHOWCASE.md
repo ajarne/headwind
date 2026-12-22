@@ -7,7 +7,7 @@ This is how the check for such sentences moves into the editor, what JetBrains t
 
 ## Every number has a receipt
 
-The documents of this repository quote the [track record](web/public/record.json) nearly two hundred times. Every model change moves some of these numbers. So a
+The documents of this repository quote the [track record](web/public/record.json) more than two hundred times. Every model change moves some of these numbers. So a
 number never stands alone. A hidden comment behind it says which field it is and how it is written:
 
 ```markdown
