@@ -103,7 +103,12 @@ h3 {
 }
 
 .action {
-  padding: 0.5rem 0.9rem;
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--ours);
   border-radius: 6px;
   background: var(--ours);
   color: #fff;
@@ -111,10 +116,23 @@ h3 {
 }
 
 .action:hover {
+  border-color: #00558b;
   background: #00558b;
 }
 
+.action.plain {
+  border: 2px solid var(--ours);
+  background: var(--paper);
+  color: var(--ours);
+  text-decoration: none;
+}
+
+.action.plain:hover {
+  background: #fff;
+}
+
 .action:disabled {
+  border-color: transparent;
   background: #7d95aa;
   cursor: progress;
 }
@@ -144,7 +162,7 @@ h3 {
 }
 
 /* pages without a map scroll underneath it */
-.app:not(.on-forecast) .masthead {
+.app:not(.with-map) .masthead {
   background: var(--sky);
 }
 
@@ -155,7 +173,7 @@ h3 {
 }
 
 /* the legend of the map takes its place */
-.on-forecast .tagline {
+.with-map .tagline {
   display: none;
 }
 
@@ -199,7 +217,7 @@ div.practice {
 }
 
 /* the story scrolls underneath, the map does not */
-.on-forecast .masthead::before {
+.with-map .masthead::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -229,6 +247,10 @@ div.practice {
   border-bottom: 3px solid transparent;
   text-decoration: none;
   color: var(--soft);
+}
+
+.masthead nav .short {
+  display: none;
 }
 
 .masthead nav a:hover {

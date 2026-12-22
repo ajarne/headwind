@@ -1,6 +1,7 @@
 import type { Clock } from '../state/useClock';
 import { ROUND } from '../state/useClock';
-import { clock as show, percent } from './format';
+import type { ReactNode } from 'react';
+import { clock as show } from './format';
 
 export interface Flag {
   at: number;
@@ -10,10 +11,13 @@ export interface Flag {
 
 interface Props {
   clock: Clock;
-  /** chance per second that the first fight starts, among rounds still quiet */
-  firstFight: number[];
+  /** how much of something happens in each second of the round */
+  bars: ArrayLike<number>;
   flags: Flag[];
-  caption: string;
+  /** instead of the time, when the whole round is shown at once */
+  whole?: string | false;
+  /** what the bars are */
+  children: ReactNode;
 }
 
 /** Share of all rounds whose first fight starts in each second, and share still quiet before it. */
@@ -31,10 +35,10 @@ export function outbreak(firstFight: number[]): { starts: number[]; quiet: numbe
 
 const H = 34;
 
-/** Round clock as a barograph: the bars are when rounds break out, the handle is now. */
-export function ClockBar({ clock, firstFight, flags, caption }: Props) {
-  const { starts, quiet } = outbreak(firstFight);
-  const top = Math.max(...starts);
+/** Round clock as a barograph: the bars say when things happen, the handle is now. */
+export function ClockBar({ clock, bars, flags, whole = false, children }: Props) {
+  const all = Array.from(bars).slice(0, ROUND);
+  const top = Math.max(1e-9, ...all);
   const at = (s: number) => `${(s / ROUND) * 100}%`;
   return (
     <div className="clockbar">
@@ -44,11 +48,11 @@ export function ClockBar({ clock, firstFight, flags, caption }: Props) {
         </svg>
       </button>
       <span className="now" aria-hidden="true">
-        {show(clock.second)}
+        {whole || show(clock.second)}
       </span>
       <div className="track">
         <svg className="bars" viewBox={`0 0 ${ROUND} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-          {starts.slice(0, ROUND).map((v, s) => (
+          {all.map((v, s) => (
             <rect
               key={s}
               x={s + 0.12}
@@ -83,10 +87,7 @@ export function ClockBar({ clock, firstFight, flags, caption }: Props) {
           ))}
         </span>
       </div>
-      <p className="caption">
-        {caption} <strong>{percent(quiet[Math.min(ROUND, Math.floor(clock.second))] ?? 0)}</strong> of rounds are still quiet at{' '}
-        {show(clock.second)}.
-      </p>
+      <p className="caption">{children}</p>
     </div>
   );
 }

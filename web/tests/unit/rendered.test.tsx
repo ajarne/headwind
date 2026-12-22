@@ -39,7 +39,7 @@ test('the last match cannot change the wall location named in its own retrospect
   const call: Check = { start: 0, rounds: 10, agents: [], calls: [{ ...wall, said: 0.6, came: 5 }] };
   const show = (zone: string) => {
     const side: Side = {
-      matches: [{ date: '2030-01-03', vs: 'Rival', event: 'Practice', players: [] }],
+      matches: [{ date: '2030-01-03', vs: 'Rival', event: 'Practice', patch: null, minutes: 40, players: [] }],
       rounds: [],
       setups: [{ ...wall, covers: [zone] }],
       check: call,

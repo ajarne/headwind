@@ -31,11 +31,13 @@ interface Props {
   /** the map shows where Operators look */
   lines?: boolean;
   onLines?: (on: boolean) => void;
+  /** put a round with a setup next to one without */
+  onCompare?: (() => void) | undefined;
 }
 
 /** What to expect from this opponent, agent by agent, with the evidence one click away. */
 export function Setups(props: Props) {
-  const { title, side, setups, outlook, operator, picked } = props;
+  const { title, side, setups, outlook, operator, picked, onCompare } = props;
   const [all, setAll] = useState(false);
   const worth = setups.filter((s) => s.chance >= LEAST);
   const listed = all ? worth : worth.filter((s) => s.chance >= SHOWN || idOf(s) === picked);
@@ -59,7 +61,12 @@ export function Setups(props: Props) {
       {side && (
         <p className="quiet source">
           From {count(side.rounds.length, 'round')} in {count(side.matches.length, 'match', 'matches')}, the last on{' '}
-          {day(side.matches.at(-1)!.date)}.
+          {day(side.matches.at(-1)!.date)}.{' '}
+          {onCompare && (
+            <button type="button" className="text" onClick={onCompare}>
+              Compare a round with and one without
+            </button>
+          )}
         </p>
       )}
     </section>

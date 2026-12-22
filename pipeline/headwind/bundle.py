@@ -5,14 +5,15 @@ Positions are rounded to whole metres and seconds; nothing in a bundle can be tu
 
 from __future__ import annotations
 
+import functools
 import math
 
 import cv2
 import numpy as np
 import polars as pl
 
-from . import contact, routes, scouting, stations, terrain, tracks
-from .config import BUNDLE, CACHE, MAPS, OPENING, PRACTICE, ROUND_SECONDS
+from . import casts, contact, routes, scouting, stations, terrain, tracks
+from .config import ABILITIES, BUNDLE, CACHE, MAPS, PRACTICE, ROUND_SECONDS
 from .container import pack, write_json
 from .habits import MEMORY
 from .relief import outline, relief
@@ -237,6 +238,13 @@ def round_info(t: terrain.Terrain, tr: tracks.Tracks, row: int, team: str) -> di
     }
 
 
+@functools.cache
+def minutes() -> dict[str, int]:
+    """How long each map took, from the first buy phase to the last round: what somebody would have to watch."""
+    length = (pl.col("t_end").max() - pl.col("t_start").min()) / 60_000
+    return {game: round(m) for game, m in table("rounds").group_by("game_id").agg(length).iter_rows()}
+
+
 def match_info(tr: tracks.Tracks, row: int, side: str, names: dict[str, str]) -> dict:
     """Date, opponent and who played what. ``players`` are in the order of the tracks: attackers, then defenders."""
     r = tr.rounds.row(int(row), named=True)
@@ -245,6 +253,8 @@ def match_info(tr: tracks.Tracks, row: int, side: str, names: dict[str, str]) ->
     return {
         "date": r["date"],
         "event": r["event"],
+        "patch": r["patch"],
+        "minutes": minutes()[r["game_id"]],
         "vs": names.get(r["atk" if side == "dfn" else "dfn"], "?"),
         "players": [who[int(s)] for s in tr.seat[row]],
     }
@@ -293,6 +303,8 @@ def team_bundle(team: str, name: str, scouts: Scouts) -> dict | None:
             age = (latest - mine["began"][-1]) // DAY
             meta = {"team": team, "name": names[team], "map": name, "latest": latest, "age": age, "agents": picks}
         arrays[side] = small_walks(tr, mine["row"].to_numpy(), slice(0, 10), False)
+        arrays[f"{side}Casts"] = casts.on_tape(name, side, tr, mine)
+        arrays[f"{side}Guns"] = casts.guns(side, tr, mine)
         meta[side] = tape_info(tr, mine, team, side, names) | {
             "setups": setup_report(name, side, team, mine, scouts, picks, when),
             "check": hindcast(name, side, team, scouts),
@@ -304,7 +316,7 @@ def team_bundle(team: str, name: str, scouts: Scouts) -> dict | None:
     if not arrays:
         return None
     pack(BUNDLE / "teams" / team / f"{name}.hw", meta, arrays)
-    return {side: len(a) for side, a in arrays.items()}
+    return {side: len(meta[side]["rounds"]) for side in ("dfn", "atk") if side in meta}
 
 
 def build() -> None:
@@ -339,7 +351,7 @@ def build() -> None:
             "teams": sorted(teams, key=lambda t: t["name"].lower()),
             "practice": bool(PRACTICE),
             "us": {i: name for i, name in US.items() if i in names},
-            "kinds": {ability: kind for ability, (_, _, kind) in OPENING.items()},
+            "abilities": [[ability, *row, scouting.stays(ability)] for ability, row in ABILITIES.items()],
         },
     )
     record = CACHE / "record.json"

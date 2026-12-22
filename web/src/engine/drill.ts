@@ -79,3 +79,15 @@ export function response(s: Pick<Expected, 'zone' | 'label' | 'kind' | 'covers'>
       ];
   }
 }
+
+/**
+ * One round to see it in: of the rounds with the setup in their two newest matches, the one in which it cost the other team
+ * most, counted in players lost before three quarters of a minute were up. The newest of equals.
+ */
+export function telling(side: Pick<Side, 'matches' | 'rounds'>, defending: boolean, seen: number[]): number | null {
+  const theirs = (p: number) => (defending ? p >= 5 : p < 5);
+  const lost = (i: number) => side.rounds[i]!.deaths.filter(([p, step]) => !theirs(p) && step < 90).length;
+  const recent = seen.filter((i) => side.rounds[i]!.match >= side.matches.length - 2);
+  const from = recent.length ? recent : seen;
+  return from.length ? from.reduce((best, i) => (lost(i) >= lost(best) ? i : best)) : null;
+}

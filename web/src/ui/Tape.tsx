@@ -10,16 +10,21 @@ interface Props {
   onPlay: (round: number) => void;
   /** what a hit means, for the tooltip */
   what: string;
+  /** leave out matches with none of these rounds */
+  among?: number[];
+  /** small marks one after the other, for a glance at all rounds at once */
+  strip?: boolean;
 }
 
 /**
  * Every round on file as one mark, match by match, newest first. Click a mark to watch the round on the map. For the
  * keyboard all marks are one stop: arrows go from round to round and from match to match.
  */
-export function Tape({ side, hits, playing, onPlay, what }: Props) {
+export function Tape({ side, hits, playing, onPlay, what, among, strip = false }: Props) {
   const counts = new Set(hits);
   const matches = side.matches.map((match, m) => ({ match, rows: side.rounds.flatMap((r, i) => (r.match === m ? [i] : [])) }));
-  const shown = matches.reverse();
+  const inside = among && new Set(among);
+  const shown = matches.reverse().filter(({ rows }) => !inside || rows.some((i) => inside.has(i)));
   const home = playing ?? shown.flatMap((m) => m.rows).find((i) => counts.has(i)) ?? shown[0]!.rows[0];
   const step = (e: KeyboardEvent<HTMLElement>) => {
     const line = e.currentTarget;
@@ -37,7 +42,7 @@ export function Tape({ side, hits, playing, onPlay, what }: Props) {
     next()?.focus();
   };
   return (
-    <ol className="tape" onKeyDown={step}>
+    <ol className={strip ? 'tape strip' : 'tape'} onKeyDown={step}>
       {shown.map(({ match, rows }) => (
         <li key={`${match.date} ${match.vs}`}>
           <span className="tape-match">
@@ -57,11 +62,11 @@ export function Tape({ side, hits, playing, onPlay, what }: Props) {
                   tabIndex={i === home ? 0 : -1}
                   className={hit ? 'hit' : undefined}
                   aria-pressed={playing === i}
-                  title={`Round ${r.n}${hit ? `: ${what}` : ''}. ${r.won ? 'They won it.' : 'They lost it.'}`}
+                  title={`${strip ? `${match.vs}, ${day(match.date)}. ` : ''}Round ${r.n}${hit ? `: ${what}` : ''}. ${r.won ? 'They won it.' : 'They lost it.'}`}
                   aria-label={`Watch round ${r.n} against ${match.vs}${hit ? `, ${what}` : ''}`}
                   onClick={(e) => {
                     onPlay(i);
-                    reveal(e.currentTarget);
+                    if (!strip) reveal(e.currentTarget);
                   }}
                 />
               );

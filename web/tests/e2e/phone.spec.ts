@@ -1,7 +1,14 @@
 import { expect, test } from './practice';
 
 test('fits a phone: map on top, nothing sticks out sideways', async ({ page }) => {
-  for (const path of ['#/forecast?map=harbour&vs=900', '#/forecast?map=harbour&vs=900&side=defend', '#/briefing', '#/record']) {
+  for (const path of [
+    '#/forecast?map=harbour&vs=900',
+    '#/forecast?map=harbour&vs=900&side=defend',
+    '#/utility?map=harbour&vs=900',
+    '#/utility?map=harbour&vs=900&show=operator',
+    '#/briefing',
+    '#/record',
+  ]) {
     await page.goto(`/${path}`);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
@@ -32,7 +39,7 @@ test('while a round plays, the row it is shown for comes out from under the pinn
 
 test('both clips fit the phone and return to the forecast', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Compare two rounds').click();
+  await page.getByRole('button', { name: 'Compare a round with and one without' }).click();
   const room = page.getByRole('dialog');
   await expect(room).toBeVisible();
   for (const width of [320, 360, 390, 430]) {

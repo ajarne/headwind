@@ -6,12 +6,13 @@ import { audit, headlineFaults, spokenFaults, verdictFaults } from '../audit/che
 import { setup, taped } from './toy';
 
 test('in the practice league no sentence says what the numbers beside it do not', { timeout: 120_000 }, () => {
-  const { complaints, headlines, spoken: lines, verdicts } = audit('practice');
+  const { complaints, headlines, spoken: lines, verdicts, calls } = audit('practice');
   expect(complaints).toEqual([]);
   // and the league is rich enough to have something to say
   expect(headlines).toBeGreaterThan(50);
   expect(lines).toBeGreaterThan(300);
   expect(verdicts).toBeGreaterThan(1000);
+  expect(calls).toBeGreaterThan(1000);
 });
 
 test('the audit notices a headline that its rows deny', () => {
@@ -19,44 +20,33 @@ test('the audit notices a headline that its rows deny', () => {
   const rows = [setup({ chance: 0.4, own: taped({ hits: 36, rounds: 60 }) })];
   const said = headline('They', 'haven', true, 3, rows);
   const faults = (change: Partial<typeof said>) => headlineFaults({ ...said, ...change }, rows, new Set(['cypher']), false);
-  expect(said.detail).toBe(
-    'On their tape it was 60% with Cypher (other teams: 10%). But Cypher is 80% likely to come and habits fade, so expect less next match.',
-  );
   expect(faults({})).toEqual([]);
-  expect(faults({ text: said.text.replace('40%', '45%') })).toEqual(['the number differs from its row']);
+  expect(faults({ text: said.text.replace('4 of 10', '5 of 10') })).toEqual(['the rounds in ten differ from the row']);
+  expect(faults({ text: said.text.replace('East', 'West') })).toEqual(['"a Trapwire at West" names no row']);
   expect(faults({ detail: said.detail.replace('80% likely', '90% likely') })).toEqual([
     '"likely to come" differs from the list of agents',
   ]);
-  expect(faults({ detail: said.detail.replace('60% with', '70% with') })).toEqual(['the tape as quoted differs from the rows']);
-  expect(faults({ detail: said.detail.replace('other teams: 10%', 'other teams: 30%') })).toEqual([
-    'other teams as quoted differ from the rows',
+  expect(faults({ detail: said.detail.replace('36 of 60', '46 of 60') })).toEqual(['the rounds on tape differ from the row']);
+  expect(faults({ detail: said.detail.replace('Other teams: 10%', 'Other teams: 30%') })).toEqual([
+    'other teams as quoted differ from the row',
   ]);
-  expect(faults({ detail: said.detail.replace(/ But.*$/, '') })).toEqual(['a number below its tape without a word']);
+  expect(faults({ detail: said.detail.replace('on 40%', 'on 45%') })).toEqual(['the number to plan on differs from the row']);
+  expect(faults({ detail: said.detail.replace('not 60%', 'not 65%') })).toEqual(['the number on tape differs from the row']);
   expect(faults({ detail: said.detail.replace(' and habits fade', '') })).toEqual(['a habit that fades, left unsaid']);
-  expect(faults({ detail: said.detail.replace(/ But.*$/, ' Expect more next match.') })).toContain(
-    '"expect more" beside a number that is not above its tape',
-  );
-  // two numbers: the second sentence must then be about rounds with the agent, where the picks pull nothing down
-  expect(faults({ text: 'If they bring Cypher (80% likely), expect a Trapwire at East in 50% of rounds.' })).toEqual([
-    'two numbers for an agent that is nearly sure to come',
-    'the number for all rounds differs from the rows',
-    '"Cypher is likely to come" where that does not pull a number down',
+  expect(faults({ detail: said.detail.replace(/ Cypher is .*$/, ' Expect about as much next match.') })).toEqual([
+    '"about as much" beside a number that differs',
+  ]);
+  expect(faults({ text: said.text.replace('Expect', 'If they bring Cypher, expect') })).toEqual([
+    '"If they bring" an agent that is nearly sure to come',
   ]);
   // "habits fade" where the forecast with the agent is what the tape shows: the picks alone pull it down
   const steady = [setup({ chance: 0.48, given: 0.6, own: taped({ hits: 36, rounds: 60 }) })];
   const steadily = headline('They', 'haven', true, 3, steady);
-  expect(steadily.detail).toMatch(/But Cypher is 80% likely to come, so expect less next match\.$/);
-  expect(
-    headlineFaults(
-      { ...steadily, detail: steadily.detail.replace('to come,', 'to come and habits fade,') },
-      steady,
-      new Set(['cypher']),
-      false,
-    ),
-  ).toEqual(['"habits fade" where a forecast with the agent is not below the tape']);
+  const claimed = { ...steadily, detail: steadily.detail.replace('to come,', 'to come and habits fade,') };
+  expect(headlineFaults(claimed, steady, new Set(['cypher']), false)).toEqual(['"habits fade" where nothing fades']);
 });
 
-test('the audit asks every number far from its tape for a reason, and only for true ones', () => {
+test('the audit asks a number above the tape for a reason, and only for a true one', () => {
   // Ghost Gaming on Split: 45% on tape, 44% for everybody, 76% forecast, and the newest match had the wall in every round
   const wall = setup({
     chance: 0.76,
@@ -72,43 +62,34 @@ test('the audit asks every number far from its tape for a reason, and only for t
   });
   const said = headline('They', 'split', false, 3, [wall]);
   expect(said.detail).toBe(
-    'On their tape it was 45% with Viper (other teams: 44%). Lately they have done it more, so expect more next match.',
+    'On their tape it came in 27 of 60 rounds with Viper. Other teams: 44%. Lately they have done it more, so plan on 76%, not 45%.',
   );
-  expect(headlineFaults(said, [wall], new Set(['viper']), false)).toEqual([]);
-  expect(headlineFaults({ ...said, detail: said.detail.replace(/ Lately.*$/, '') }, [wall], new Set(['viper']), false)).toEqual([
-    'a number above its tape without a word',
+  const faults = (last: string) =>
+    headlineFaults({ ...said, detail: said.detail.replace(/ Lately.*$/, last) }, [wall], new Set(['viper']), false);
+  expect(faults(' Lately they have done it more, so plan on 76%, not 45%.')).toEqual([]);
+  expect(faults(' Plan on 76%, not 45%.')).toEqual([
+    'their newest match shows more, left unsaid',
+    'a number above the tape without its reason',
   ]);
-  expect(
-    headlineFaults(
-      { ...said, detail: said.detail.replace(/ Lately.*$/, ' Expect more next match.') },
-      [wall],
-      new Set(['viper']),
-      false,
-    ),
-  ).toEqual(['far above its tape without a reason']);
-  expect(
-    headlineFaults(
-      { ...said, detail: said.detail.replace(/ Lately.*$/, ' That is less than other teams do, so expect more next match.') },
-      [wall],
-      new Set(['viper']),
-      false,
-    ),
-  ).toEqual(['"other teams do more" where they do not']);
+  expect(faults(' Other teams do it more, so plan on 76%, not 45%.')).toEqual([
+    'their newest match shows more, left unsaid',
+    '"other teams do it more" where they do not',
+  ]);
 });
 
 test('the audit reads the spoken report the same way', () => {
   const row = setup({ chance: 0.4, own: taped({ hits: 36, rounds: 60 }) });
   const line = spoken(row, true);
   expect(line).toBe(
-    'Expect a Trapwire at East in 40% of rounds. With Cypher on tape it was 60%, but Cypher is 80% likely to come and habits fade.',
+    'Expect a Trapwire at East in 4 of 10 rounds. Cypher is 80% likely to come and habits fade, so plan on 40%, not 60%.',
   );
   expect(spokenFaults(line, row, true)).toEqual([]);
-  expect(spokenFaults(line.replace(' and habits fade', ''), row, true)).toEqual(['a spoken habit that fades, left unsaid']);
-  expect(spokenFaults(line.replace('40%', '45%'), row, true)).toEqual(['a spoken number differs from its row']);
-  expect(spokenFaults(line.replace('East', 'West'), row, true)).toContain('a spoken setup differs from its row');
-  expect(spokenFaults(line.replace('With Cypher', 'With Viper'), row, true)).toContain(
-    'the agent on the spoken tape differs from its row',
-  );
+  expect(spokenFaults(line.replace(' and habits fade', ''), row, true)).toEqual(['a habit that fades, left unsaid']);
+  expect(spokenFaults(line.replace('4 of 10', '6 of 10'), row, true)).toEqual(['a spoken number differs from its row']);
+  expect(spokenFaults(line.replace('East', 'West'), row, true)).toEqual(['a spoken setup differs from its row']);
+  expect(spokenFaults(line.replace('Cypher is', 'Viper is'), row, true)).toEqual([
+    '"likely to come" differs from the list of agents',
+  ]);
   expect(spokenFaults(spoken(row, false), row, false)).toEqual([]);
   const conditional = setup({ brought: 0.6, chance: 0.3 });
   expect(spokenFaults(spoken(conditional, false).replace('bring Cypher', 'bring Viper'), conditional, false)).toContain(
@@ -121,7 +102,7 @@ test('the audit checks headline agent names and claims on pages without a likely
   const rows = [setup()];
   const said = headline('They', 'haven', true, 3, rows);
   expect(headlineFaults({ ...said, detail: said.detail.replace('with Cypher', 'with Sage') }, rows, known, false)).toContain(
-    'the agents on tape differ from the rows',
+    'the rounds on tape differ from the row',
   );
   const small = [setup({ chance: 0.15 })];
   const low = headline('They', 'haven', true, 3, small);

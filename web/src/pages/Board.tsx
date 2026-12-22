@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Index, RoundInfo, Station, TrackRecord } from '../data/types';
-import { drills } from '../engine/drill';
-import { CallLab } from '../ui/CallLab';
+import { drills, telling } from '../engine/drill';
+import { Calls, instead, Listen } from '../ui/Calls';
+import { pivot } from '../engine/decide';
 import { DrillRoom } from '../ui/DrillRoom';
 import { LIKELY } from '../engine/hazards';
+import { gearOf } from '../engine/used';
 import { expectations, type Outlook } from '../engine/picks';
 import type { Walk } from '../engine/planner';
 import { spanWire, type Wire } from '../engine/wires';
@@ -13,9 +15,8 @@ import { idOf, isFloor, usePins, type Watched } from '../map/pins';
 import { Reading } from '../map/Reading';
 import { ViewKeys } from '../map/ViewKeys';
 import { shots, type Shot } from '../scene/lines';
-import type { Field } from '../scene/storm';
 import type { Walks } from '../scene/walks';
-import type { Link } from '../state/link';
+import { format, type Link } from '../state/link';
 import { useClock } from '../state/useClock';
 import type { Match } from '../state/useMatch';
 import { usePlan } from '../state/usePlan';
@@ -23,16 +24,17 @@ import { useReport } from '../state/useReport';
 import { useWide } from '../state/useWide';
 import { useWireTest } from '../state/useWireTest';
 import { Catch } from '../ui/Catch';
-import { ClockBar, type Flag } from '../ui/ClockBar';
+import { ClockBar, outbreak, type Flag } from '../ui/ClockBar';
 import { FlightPlan } from '../ui/FlightPlan';
-import { clock as show, day, mapName, forecast } from '../ui/format';
+import { clock as show, count, day, duration, forecast, mapName, percent } from '../ui/format';
 import { Hindcast } from '../ui/Hindcast';
 import { LaneTable } from '../ui/LaneTable';
 import { MatchPicker } from '../ui/MatchPicker';
-import { climate, headline, highlights } from '../ui/outlook';
+import { climate, headline, highlights, phrase } from '../ui/outlook';
 import { Picks } from '../ui/Picks';
 import { attackScript, defenceScript } from '../ui/script';
 import { Setups } from '../ui/Setups';
+import { Tape } from '../ui/Tape';
 import { STATIONS, WhereTheyGo, Wires } from '../ui/TheirAttack';
 
 // the 3D code is most of the download; the words need not wait for it
@@ -64,8 +66,6 @@ export function Board({ match, index, record, link, go, team }: Props) {
 
   const clock = useClock(OPENING);
   const [picked, setPicked] = useState<string | null>(null);
-  const [lab, setLab] = useState(false);
-  const [focusSetup, setFocusSetup] = useState<string | null>(null);
   const [room, setRoom] = useState(false);
   const [wire, setWire] = useState<Wire | null>(null);
   const [tooWide, setTooWide] = useState(false);
@@ -73,7 +73,7 @@ export function Board({ match, index, record, link, go, team }: Props) {
   const [zone, setZone] = useState<number | null>(null);
   const [point, setPoint] = useState<{ x: number; y: number; px: number; py: number } | null>(null);
   const [layers, setLayers] = useState({ storm: true, people: true });
-  const [field, setField] = useState<Field>('contact');
+  const [field, setField] = useState<'contact' | 'operator'>('contact');
   const view = useRef<MapHandle>(null);
 
   // another match or side is another story: forget what was picked in the last one
@@ -81,7 +81,6 @@ export function Board({ match, index, record, link, go, team }: Props) {
   const [seen, setSeen] = useState(scope);
   if (seen !== scope) {
     setSeen(scope);
-    setLab(false);
     setRoom(false);
     setPicked(null);
     setWire(null);
@@ -110,6 +109,12 @@ export function Board({ match, index, record, link, go, team }: Props) {
   const setups = useMemo(() => expectations(meta, attacking, side, agents, outlook), [meta, attacking, side, agents, outlook]);
   const choices = useMemo(() => (side && tape ? drills(side, attacking, setups) : []), [side, tape, attacking, setups]);
   const top = useMemo(() => highlights(setups), [setups]);
+  const kindOf = useMemo(() => {
+    const kinds = new Map(index.abilities.map(([id, , , kind]) => [id, kind]));
+    return (ability: string) => kinds.get(ability) ?? 'other';
+  }, [index]);
+  const lead = top[0]?.own;
+  const shown = lead && side ? telling(side, attacking, lead.seen) : null;
   const opening = headline(team, meta.name, attacking, side ? opponent!.meta.age : null, setups);
 
   // --- the map ---
@@ -119,9 +124,9 @@ export function Board({ match, index, record, link, go, team }: Props) {
 
   // --- our way in ---
   const plan = usePlan(match, setups, { site: link.site, arrive: link.arrive, size }, attacking);
-  const targets = setups.filter((s) => s.own && s.chance >= LIKELY);
-  const { way, site } = plan;
+  const { ways, way, site } = plan;
   const walk = way?.walk ?? null;
+  const turn = useMemo(() => ways && pivot(ways, setups), [ways, setups]);
 
   // --- our lines ---
   const test = useWireTest(ground, attack, tape, wire);
@@ -137,7 +142,15 @@ export function Board({ match, index, record, link, go, team }: Props) {
     setPlaying(null);
     setWire(null);
     setField('contact');
-    const way = walk && { site: meta.sites[site]!.site, walk, usual: plan.way!.usual, size };
+    const other = turn && { setup: turn.setup, goal: turn.site, arrive: ways![turn.site]!.walk.arrive };
+    const way = walk && {
+      site: meta.sites[site]!.site,
+      walk,
+      usual: plan.way!.usual,
+      size,
+      goal: site,
+      turn: other && other.goal !== site ? { ...other, text: instead(ground, ways!, turn) } : null,
+    };
     start(attacking ? attackScript(ground, team, top, said, way) : defenceScript(meta, team, top, said));
   };
   useEffect(() => {
@@ -154,7 +167,8 @@ export function Board({ match, index, record, link, go, team }: Props) {
   const live = line !== null;
   const pointed = line ? (line.setup ? idOf(line.setup) : null) : picked;
   const strung = line ? (line.wire ?? null) : wire;
-  const planned = attacking && playing === null && (!line || line.route) ? walk : null;
+  const aired = line?.route === undefined ? null : (ways?.[line.route]?.walk ?? null);
+  const planned = attacking && playing === null ? (line ? aired : walk) : null;
   // on the air the way in is drawn as the clock runs
   const drawn = useMemo(
     () => (planned && live ? planned.path.slice(0, Math.max(2, Math.ceil(clock.second * 2) + 1)) : (planned?.path ?? null)),
@@ -173,9 +187,9 @@ export function Board({ match, index, record, link, go, team }: Props) {
       round,
       match: side.matches[round.match]!,
       from: attacking ? 5 : 0,
-      kinds: index.kinds,
+      gear: gearOf(index.abilities, opponent?.used[attacking ? 'dfn' : 'atk'], playing),
     };
-  }, [playing, side, tape, attacking, index]);
+  }, [playing, side, tape, attacking, index, opponent]);
   const now = Math.floor(clock.second);
   const thrown = useMemo<Shot[]>(() => {
     if (!watched)
@@ -186,12 +200,12 @@ export function Board({ match, index, record, link, go, team }: Props) {
       );
     const used = watched.round.gear.filter(([, , , at]) => at <= now);
     const aimed = used.flatMap(([ability, x, y, , turn]) => {
-      const kind = index.kinds[ability]!;
+      const kind = kindOf(ability);
       const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
       return ['trap', 'eye', 'stall'].includes(kind) ? [] : [{ kind, x, y, aim: [cos, sin] as [number, number], chance: 1 }];
     });
     return shots(aimed, meta.width, meta.height);
-  }, [watched, flagged, pointed, meta, now, index]);
+  }, [watched, flagged, pointed, meta, now, kindOf]);
   const people = useMemo<Walks[]>(() => {
     if (!layers.people || watched) return [];
     if (tape && side) {
@@ -224,7 +238,7 @@ export function Board({ match, index, record, link, go, team }: Props) {
     picked: pointed,
     onPick,
     lit,
-    site: planned ? site : -1,
+    site: planned ? (line?.route ?? site) : -1,
     walk: planned,
     wire: strung,
     test: live ? null : test,
@@ -233,7 +247,8 @@ export function Board({ match, index, record, link, go, team }: Props) {
     watched,
     view,
   });
-  const flags = useFlags(planned, meta.sites[site]!.site, watched?.round ?? null);
+  const { starts, quiet } = useMemo(() => outbreak(meta.firstFight), [meta]);
+  const flags = useFlags(planned, meta.sites[line?.route ?? site]!.site, watched?.round ?? null);
   const wide = useWide();
   const inset = useMemo(
     () =>
@@ -326,96 +341,60 @@ export function Board({ match, index, record, link, go, team }: Props) {
             </button>
           </div>
         )}
-        <ClockBar
-          clock={clock}
-          firstFight={meta.firstFight}
-          flags={flags}
-          caption={`Bars: when first fights break out on ${mapName(meta.name)}.`}
-        />
+        <ClockBar clock={clock} bars={starts} flags={flags}>
+          Bars: when first fights break out on {mapName(meta.name)}. <strong>{percent(quiet[now] ?? 0)}</strong> of rounds are
+          still quiet at {show(clock.second)}.
+        </ClockBar>
       </div>
       <div className="story" hidden={live && wide}>
         <MatchPicker index={index} link={link} go={go} age={side && opponent?.meta.age} />
         <h1>{opening.text}</h1>
+        {attacking ? (
+          <Calls ground={ground} plan={plan} turn={turn} tape={side !== undefined} onSite={(s) => go({ site: s, arrive: 0 })} />
+        ) : (
+          <Listen meta={meta} onString={() => setWire([...meta.stations[0]!.line] as Wire)} />
+        )}
         <p className="lede">{opening.detail}</p>
+        {side && top[0]?.own && (
+          <Tape
+            strip
+            side={side}
+            hits={top[0].own.seen}
+            playing={playing}
+            onPlay={(round) => {
+              setPicked(idOf(top[0]!));
+              onPlay(round);
+            }}
+            what={phrase(top[0])}
+          />
+        )}
+        {side && (
+          <p className="quiet source">
+            {count(side.rounds.length, 'round')} in {count(side.matches.length, 'match', 'matches')}, newest first, read from{' '}
+            {duration(side.matches.reduce((sum, m) => sum + m.minutes, 0))} of play.
+            {top[0]?.own && ' Tap one to watch it.'}
+          </p>
+        )}
         <div className="story-actions">
-          {attacking && targets.length > 0 && (
+          <button type="button" className="action" onClick={goOnAir}>
+            <Play /> Play the briefing
+          </button>
+          {shown !== null && side && (
             <button
-              className="open-lab"
               type="button"
-              title="Compare sites at one arrival time"
-              disabled={!plan.walks}
+              className="action plain"
               onClick={() => {
                 stop();
-                clock.seek(clock.second);
-                setFocusSetup(null);
-                setLab(true);
+                setPicked(idOf(top[0]!));
+                if (playing !== shown) onPlay(shown);
               }}
             >
-              <svg
-                aria-hidden="true"
-                width="18"
-                height="18"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              >
-                <path d="M10 18v-5Q10 10 3 4m7 9Q10 10 17 4M3 10V4h6M11 4h6v6" />
-              </svg>
-              Test the call
+              See it in round {side.rounds[shown]!.n} against {side.matches[side.rounds[shown]!.match]!.vs}
             </button>
           )}
-          {lab && attacking && side && targets.length > 0 && plan.walks && (
-            <CallLab
-              key={`${scope}|${size}`}
-              match={match}
-              team={team}
-              rounds={side.rounds.length}
-              outlook={outlook}
-              setups={setups}
-              choices={targets}
-              initial={targets.findIndex((t) => idOf(t) === focusSetup)}
-              walks={plan.walks}
-              size={size}
-              practice={index.practice}
-              exit={() => setLab(false)}
-              brief={(site, arrive) => go({ page: 'briefing', site, arrive })}
-              apply={(s, t) => {
-                setPlaying(null);
-                setPicked(null);
-                setLab(false);
-                clock.seek(t);
-                go({ site: s, arrive: t });
-              }}
-            />
-          )}
-          {choices.length > 0 && (
-            <button
-              className="open-drill"
-              type="button"
-              onClick={() => {
-                stop();
-                clock.seek(clock.second);
-                setRoom(true);
-              }}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden="true"
-              >
-                <rect x="1.5" y="3" width="17" height="14" rx="1" />
-                <path d="M10 3V17M4 13L7 7M13 7L16 13" />
-              </svg>
-              Compare two rounds
-            </button>
-          )}
-          <PlayReport onPlay={goOnAir} />
+          <a className="action plain" href={format({ ...link, page: 'briefing' })}>
+            Print it
+          </a>
         </div>
         {room && side && tape && choices.length > 0 && (
           <DrillRoom
@@ -423,15 +402,6 @@ export function Board({ match, index, record, link, go, team }: Props) {
             practice={index.practice}
             defending={attacking}
             initial={picked}
-            testCall={
-              attacking && plan.walks
-                ? (s) => {
-                    setRoom(false);
-                    setFocusSetup(idOf(s));
-                    setLab(true);
-                  }
-                : undefined
-            }
             exit={() => setRoom(false)}
             watch={(i) => {
               setRoom(false);
@@ -452,6 +422,15 @@ export function Board({ match, index, record, link, go, team }: Props) {
           operator={defence?.operator}
           lines={field === 'operator'}
           onLines={(on) => setField(on ? 'operator' : 'contact')}
+          onCompare={
+            choices.length > 0
+              ? () => {
+                  stop();
+                  clock.seek(clock.second);
+                  setRoom(true);
+                }
+              : undefined
+          }
         />
         {attacking ? (
           <>
@@ -502,16 +481,11 @@ export function Board({ match, index, record, link, go, team }: Props) {
   );
 }
 
-function PlayReport({ onPlay }: { onPlay: () => void }) {
-  return (
-    <button type="button" className="play-report" onClick={onPlay}>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
-        <path d="M8 4.8v14.4L19.5 12z" />
-      </svg>
-      Play the weather report
-    </button>
-  );
-}
+const Play = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+    <path d="M8 4.8v14.4L19.5 12z" />
+  </svg>
+);
 
 /** Marks on the round clock: our arrival, or what happened in the round that is being replayed. */
 function useFlags(walk: Walk | null, site: string, round: RoundInfo | null): Flag[] {

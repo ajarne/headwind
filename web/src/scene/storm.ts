@@ -1,9 +1,13 @@
 import * as THREE from 'three';
 import type { Ground } from '../engine/ground';
-import { ISOBAR, OPERATOR_SCALE, RAIN, stormRgb } from './palette';
+import { heatRgb, ISOBAR, OPERATOR_SCALE, RAIN, stormRgb } from './palette';
 
-/** What the colours stand for: contact within five seconds, or how often an Operator looks at a place. */
-export type Field = 'contact' | 'operator';
+/** What the colours stand for: contact within five seconds, how often an Operator looks at a place, or in what share of
+ * rounds something of theirs is near, one byte per spot. */
+export type Field = 'contact' | 'operator' | Uint8Array;
+
+/** Steps of the lines on a heat map. */
+const HEAT_STEP = 0.1;
 
 interface Values {
   chance: ArrayLike<number>;
@@ -54,10 +58,21 @@ function paint(ground: Ground, { chance, seen, scale }: Values, into: Uint8Array
   }
 }
 
+function rampOf(rgb: (p: number) => [number, number, number]): THREE.DataTexture {
+  const ramp = new Uint8Array(256 * 4);
+  for (let i = 0; i < 256; i++) ramp.set([...rgb(i / 255), 255], i * 4);
+  const texture = new THREE.DataTexture(ramp, 256, 1, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 /** The weather layer: risk as ink on the plaster, isobars every 5%, rain hatching from 20% on. */
 export class Storm {
   readonly material: THREE.ShaderMaterial;
   private readonly textures: [THREE.DataTexture, THREE.DataTexture];
+  private readonly ramps: { storm: THREE.DataTexture; heat: THREE.DataTexture };
   private shown = -1;
   private second = 0;
   private field: Field = 'contact';
@@ -76,12 +91,7 @@ export class Storm {
       return t;
     };
     this.textures = [layer(), layer()];
-    const ramp = new Uint8Array(256 * 4);
-    for (let i = 0; i < 256; i++) ramp.set([...stormRgb(i / 255), 255], i * 4);
-    const rampTexture = new THREE.DataTexture(ramp, 256, 1, THREE.RGBAFormat);
-    rampTexture.colorSpace = THREE.SRGBColorSpace;
-    rampTexture.minFilter = rampTexture.magFilter = THREE.LinearFilter;
-    rampTexture.needsUpdate = true;
+    this.ramps = { storm: rampOf(stormRgb), heat: rampOf(heatRgb) };
     this.material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -89,7 +99,9 @@ export class Storm {
         now: { value: this.textures[0] },
         next: { value: this.textures[1] },
         blend: { value: 0 },
-        ramp: { value: rampTexture },
+        ramp: { value: this.ramps.storm },
+        every: { value: ISOBAR },
+        rainy: { value: RAIN },
         relief: { value: relief },
         size: { value: new THREE.Vector2(w, h) },
         strength: { value: 1 },
@@ -100,7 +112,7 @@ export class Storm {
         void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: /* glsl */ `
         uniform sampler2D now, next, ramp, relief;
-        uniform vec2 size; uniform float blend, strength, pixel;
+        uniform vec2 size; uniform float blend, strength, pixel, every, rainy;
         varying vec2 vUv;
         // cubic B-spline from four bilinear taps
         vec2 soft(sampler2D t, vec2 uv) {
@@ -121,12 +133,12 @@ export class Storm {
           float p = field.x, known = smoothstep(0.08, 0.5, field.y);
           vec3 ink = texture2D(ramp, vec2(p * 255.0 / 256.0 + 0.5 / 256.0, 0.5)).rgb;
           float cover = smoothstep(0.012, 0.07, p) * 0.88;
-          float level = p * ${(1 / ISOBAR).toFixed(1)}, slope = max(fwidth(level), 1e-5);
+          float level = p / every, slope = max(fwidth(level), 1e-5);
           float gap = abs(fract(level - 0.5) - 0.5) / slope;
           // no isobar where the field is flat or so steep that lines would merge
           float bar = (1.0 - smoothstep(0.5, 1.4, gap)) * step(0.5, floor(level + 0.5)) * 0.5 * (1.0 - smoothstep(0.25, 0.5, slope));
           vec2 m = vUv * size;
-          float rain = smoothstep(${RAIN.toFixed(2)}, ${(RAIN + 0.04).toFixed(2)}, p) * (1.0 - smoothstep(0.10, 0.16, abs(fract((m.x * 0.8 + m.y) * 0.75) - 0.5)));
+          float rain = smoothstep(rainy, rainy + 0.04, p) * (1.0 - smoothstep(0.10, 0.16, abs(fract((m.x * 0.8 + m.y) * 0.75) - 0.5)));
           ink = mix(ink, vec3(1.0), rain * 0.32);
           ink = mix(ink, vec3(0.02, 0.04, 0.12), bar);
           gl_FragColor = vec4(ink, max(cover, bar) * known * strength * plaster.a);
@@ -140,11 +152,17 @@ export class Storm {
   setField(field: Field, size: number): void {
     if (field === this.field && size === this.size) return;
     [this.field, this.size, this.shown] = [field, size, -1];
+    const { ramp, every, rainy } = this.material.uniforms;
+    const heat = typeof field !== 'string';
+    ramp!.value = heat ? this.ramps.heat : this.ramps.storm;
+    every!.value = heat ? HEAT_STEP : ISOBAR;
+    rainy!.value = heat ? 2 : RAIN; // no hatching: a share of rounds is no danger to run through
     this.show(this.second);
   }
 
   private values(step: number): Values {
     const scale = (f: (p: number) => number) => Uint8Array.from({ length: 256 }, (_, v) => Math.round(255 * f(v / 255)));
+    if (typeof this.field !== 'string') return { chance: this.field, seen: null, scale: scale((p) => p) };
     if (this.field === 'operator')
       return { chance: this.ground.operatorLines(step * 2), seen: null, scale: scale((p) => p * OPERATOR_SCALE) };
     return { ...this.ground.slice(step), scale: scale((p) => this.ground.together(p, this.size)) };
@@ -167,7 +185,7 @@ export class Storm {
 
   dispose(): void {
     for (const t of this.textures) t.dispose();
-    (this.material.uniforms.ramp!.value as THREE.Texture).dispose();
+    for (const t of Object.values(this.ramps)) t.dispose();
     this.material.dispose();
   }
 }

@@ -8,11 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "portable": "node scripts/portable.mjs",
-    "portable:check": "npm run portable && node scripts/verify-portable.mjs",
-    "build:open": "tsc --noEmit && vite build --mode open",
     "preview": "vite preview --port 4173 --strictPort",
-    "preview:open": "vite preview --mode open --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit && eslint src tests scripts *.ts",
     "format": "prettier --write src tests scripts *.ts *.js",

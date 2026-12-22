@@ -410,22 +410,6 @@ button.tag:hover {
 
 /* --- on the air: the map takes the whole screen, the words run below it --------------------------------------- */
 
-.play-report {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-top: 1.1rem;
-  padding: 0.5rem 1rem 0.5rem 0.8rem;
-  border-radius: 6px;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 700;
-}
-
-.play-report:hover {
-  background: #24405c;
-}
-
 .on-air .clockbar {
   left: clamp(1rem, 2.6vw, 2.5rem);
 }

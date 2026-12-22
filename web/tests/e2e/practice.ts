@@ -1,12 +1,12 @@
 import { test as base, type Page } from '@playwright/test';
 
-/** Pretend that the site came with these forecasts (see scripts/forecasts.ts). */
-export const comesWith = (page: Page, what: 'practice' | 'sealed') =>
+/** Pretend that the site came with the practice league only (see scripts/forecasts.ts). */
+const practiceOnly = (page: Page) =>
   page.route(
     (url) => url.pathname === '/',
     async (route) => {
       const response = await route.fetch();
-      const body = (await response.text()).replace(/(name="forecasts" content=)"\w+"/, `$1"${what}"`);
+      const body = (await response.text()).replace(/(name="forecasts" content=)"\w+"/, '$1"practice"');
       await route.fulfill({ response, body });
     },
   );
@@ -19,7 +19,7 @@ export const test = base.extend<{ errors: string[] }>({
     await use(errors);
   },
   page: async ({ page }, use) => {
-    await comesWith(page, 'practice');
+    await practiceOnly(page);
     await use(page);
   },
 });

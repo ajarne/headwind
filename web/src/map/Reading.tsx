@@ -1,7 +1,8 @@
 import type { Ground } from '../engine/ground';
 import { storm } from '../scene/palette';
+import type { Answer } from '../engine/used';
 import type { Field } from '../scene/storm';
-import { clock, percent } from '../ui/format';
+import { agentName, clock, percent } from '../ui/format';
 
 const W = 150;
 const H = 34;
@@ -56,6 +57,39 @@ export function Reading({
         ))}
         <line x1={((second / 2) * W) / 41} x2={((second / 2) * W) / 41} y1="0" y2={H} stroke="currentColor" strokeWidth="1.4" />
       </svg>
+    </div>
+  );
+}
+
+/** On the utility map: how often something of theirs is near, and what. */
+export function HeatReading({
+  ground,
+  point,
+  answer,
+  gun,
+}: {
+  ground: Ground;
+  point: { x: number; y: number; px: number; py: number } | null;
+  answer: Answer;
+  gun: boolean;
+}) {
+  const spot = point ? ground.spotAt(point.x, point.y, 1) : -1;
+  if (!point || spot < 0) return null;
+  const zone = ground.zoneName(spot);
+  const here = answer.spots.filter((s) => s.zone === zone).slice(0, 4);
+  return (
+    <div className="reading" style={{ left: point.px, top: point.py }}>
+      <strong>{zone}</strong>
+      <span>
+        {percent(answer.heat[spot]! / 255)} of rounds: {gun ? 'the holder' : 'one'} within 4 m
+      </span>
+      {here
+        .filter((s) => s.label)
+        .map((s) => (
+          <span key={s.id}>
+            {agentName(s.agent)}’s {s.label}: {s.hits.length} of {s.of.length}
+          </span>
+        ))}
     </div>
   );
 }

@@ -87,7 +87,7 @@ def test_a_spot_on_a_border_counts_as_one_place():
 
 def test_every_planned_ability_has_a_known_kind():
     kinds = {kind for abilities, _ in scouting.PLANNED.values() for _, _, kind in abilities.values()}
-    assert kinds == {"trap", "eye", "stall", "flash", "smoke", "wall", "recon", "strike", "teleport"}
+    assert kinds == {"trap", "eye", "stall", "flash", "smoke", "wall", "recon", "strike", "move"}
 
 
 def test_a_cloud_is_only_placed_on_a_part_of_the_map():

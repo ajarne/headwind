@@ -17,13 +17,8 @@ export interface Match {
 
 async function load(key: string): Promise<Match> {
   const [map, team] = key.split('|') as [string, string];
-  const [ground, opponent, relief, file] = await Promise.all([
-    loadGround(map),
-    team ? loadOpponent(team, map) : null,
-    reliefOf(map),
-    fileOf(map),
-  ]);
-  return { id: key, map, ground, opponent, relief, file };
+  const [ground, opponent] = await Promise.all([loadGround(map), team ? loadOpponent(team, map) : null]);
+  return { id: key, map, ground, opponent, relief: reliefOf(map), file: fileOf(map) };
 }
 
 /** Replace teams and maps that are not in the data by the first ones that are. */

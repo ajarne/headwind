@@ -1,0 +1,112 @@
+id,agent,label,kind
+trapwire,cypher,Trapwire,trap
+spycam,cypher,Spycam,eye
+cyber-cage,cypher,Cyber Cage,stall
+neural-theft,cypher,Neural Theft,ult
+alarmbot,killjoy,Alarmbot,trap
+turret,killjoy,Turret,eye
+nanoswarm,killjoy,Nanoswarm,stall
+lockdown,killjoy,Lockdown,ult
+trademark,chamber,Trademark,trap
+rendezvous,chamber,Rendezvous,move
+headhunter,chamber,Headhunter,other
+tour-de-force,chamber,Tour De Force,ult
+razorvine,vyse,Razorvine,stall
+shear,vyse,Shear,trap
+arc-rose,vyse,Arc Rose,flash
+steel-garden,vyse,Steel Garden,ult
+sonic-sensor,deadlock,Sonic Sensor,trap
+barrier-mesh,deadlock,Barrier Mesh,stall
+gravnet,deadlock,Gravnet,stall
+annihilation,deadlock,Annihilation,ult
+barrier-orb,sage,Barrier Orb,stall
+slow-orb,sage,Slow Orb,stall
+healing-orb,sage,Healing Orb,other
+resurrection,sage,Resurrection,ult
+crosscut,veto,Crosscut,move
+chokehold,veto,Chokehold,stall
+interceptor,veto,Interceptor,trap
+poison-cloud,viper,Poison Cloud,smoke
+toxic-screen,viper,Toxic Screen,wall
+snake-bite,viper,Snake Bite,stall
+viper's-pit,viper,Viper’s Pit,ult
+dark-cover,omen,Dark Cover,smoke
+paranoia,omen,Paranoia,flash
+shrouded-step,omen,Shrouded Step,move
+from-the-shadows,omen,From the Shadows,ult
+sky-smoke,brimstone,Sky Smoke,smoke
+incendiary,brimstone,Incendiary,stall
+stim-beacon,brimstone,Stim Beacon,other
+orbital-strike,brimstone,Orbital Strike,ult
+stars,astra,Star,smoke
+nebula-dissipate,astra,Nebula,smoke
+nova-pulse,astra,Nova Pulse,strike
+gravity-well,astra,Gravity Well,stall
+ruse,clove,Ruse,smoke
+meddle,clove,Meddle,strike
+pick-me-up,clove,Pick-Me-Up,other
+not-dead-yet,clove,Not Dead Yet,ult
+cove,harbor,Cove,smoke
+high-tide,harbor,High Tide,wall
+cascade,harbor,Cascade,wall
+storm-surge,harbor,Storm Surge,flash
+reckoning,harbor,Reckoning,ult
+waveform,miks,Waveform,other
+m-pulse,miks,M-Pulse,other
+harmonize,miks,Harmonize,other
+bassquake,miks,Bassquake,ult
+recon-bolt,sova,Recon Bolt,recon
+owl-drone,sova,Owl Drone,recon
+shock-bolt,sova,Shock Bolt,strike
+hunter's-fury,sova,Hunter’s Fury,ult
+haunt,fade,Haunt,recon
+prowler,fade,Prowler,recon
+seize,fade,Seize,stall
+nightfall,fade,Nightfall,ult
+fault-line,breach,Fault Line,strike
+flashpoint,breach,Flashpoint,flash
+aftershock,breach,Aftershock,strike
+rolling-thunder,breach,Rolling Thunder,ult
+guiding-light,skye,Guiding Light,flash
+trailblazer,skye,Trailblazer,recon
+regrowth,skye,Regrowth,other
+seekers,skye,Seekers,ult
+zero-point,kay/o,ZERO/point,recon
+flash-drive,kay/o,FLASH/drive,flash
+frag-ment,kay/o,FRAG/ment,stall
+null-cmd,kay/o,NULL/cmd,ult
+stealth-drone,tejo,Stealth Drone,recon
+guided-salvo,tejo,Guided Salvo,strike
+special-delivery,tejo,Special Delivery,strike
+armageddon,tejo,Armageddon,ult
+dizzy,gekko,Dizzy,flash
+wingman,gekko,Wingman,recon
+mosh-pit,gekko,Mosh Pit,stall
+thrash,gekko,Thrash,ult
+tailwind,jett,Tailwind,move
+updraft,jett,Updraft,move
+cloudburst,jett,Cloudburst,smoke
+high-gear,neon,High Gear,move
+fast-lane,neon,Fast Lane,wall
+relay-bolt,neon,Relay Bolt,strike
+blast-pack,raze,Blast Pack,move
+boom-bot,raze,Boom Bot,recon
+paint-shells,raze,Paint Shells,strike
+showstopper,raze,Showstopper,ult
+gatecrash,yoru,Gatecrash,move
+blindside,yoru,Blindside,flash
+fakeout,yoru,Fakeout,other
+dimensional-drift,yoru,Dimensional Drift,ult
+refract,waylay,Refract,move
+light-speed,waylay,Light Speed,move
+saturate,waylay,Saturate,stall
+convergent-paths,waylay,Convergent Paths,ult
+curveball,phoenix,Curveball,flash
+hot-hands,phoenix,Hot Hands,stall
+blaze,phoenix,Blaze,wall
+leer,reyna,Leer,flash
+devour,reyna,Devour,other
+double-tap,iso,Double Tap,other
+undercut,iso,Undercut,strike
+contingency,iso,Contingency,wall
+kill-contract,iso,Kill Contract,ult

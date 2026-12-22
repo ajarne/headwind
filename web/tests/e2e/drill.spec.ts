@@ -3,7 +3,7 @@ import { test, expect } from './practice';
 
 test('compare one habit both ways, save the call and take it to the printed meeting', async ({ page, errors }) => {
   await page.goto('/');
-  await page.getByText('Compare two rounds').click();
+  await page.getByRole('button', { name: 'Compare a round with and one without' }).click();
   const room = page.getByRole('dialog');
   await expect(room).toContainText('56 of 96 rounds');
   await expect(room.getByRole('img')).toHaveCount(2);
@@ -26,7 +26,7 @@ test('compare one habit both ways, save the call and take it to the printed meet
 });
 test('open the exception and clear its replay when a pick changes', async ({ page, errors }) => {
   await page.goto('/');
-  await page.getByText('Compare two rounds').click();
+  await page.getByRole('button', { name: 'Compare a round with and one without' }).click();
   await page.locator('dialog figure').last().getByRole('button').click();
   await expect(page.getByRole('status')).toContainText('Round 24 against');
   await page
@@ -72,7 +72,7 @@ test('a remote speech voice is never given scouting copy', async ({ page }) => {
     });
   });
   await page.goto('/');
-  await page.getByText('Play the weather report').click();
+  await page.getByRole('button', { name: 'Play the briefing' }).click();
   await expect(page.locator('.caption-bar')).toBeVisible();
   await expect(page).not.toHaveTitle('Sent');
 });

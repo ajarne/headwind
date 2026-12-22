@@ -171,6 +171,10 @@ def flatten(series: Series, supplement: list[dict]) -> dict[str, list[tuple]]:
     """Second pass: put every surviving record into its round and join the ability supplement."""
     out: dict[str, list[tuple]] = collections.defaultdict(list)
     by_event = {c["grid_event_id"]: c for c in supplement if c["in_grid"] and c["grid_event_id"]}
+    for roster in series.rosters.values():
+        # who sat out is on the list, too, but has no agent: the ten who played come first
+        for i, entry in enumerate(sorted(roster.values(), key=lambda e: (not e[3], e[0]))):
+            entry[0] = i
     barrier = _barrier_drops(series)
     rounds: dict[tuple, dict] = {}
     current = None

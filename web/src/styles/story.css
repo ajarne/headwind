@@ -113,6 +113,69 @@
   max-width: 34rem;
 }
 
+/* --- the call ----------------------------------------------------------------------------------------------- */
+
+.advice {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 1.1rem;
+}
+
+.call {
+  display: grid;
+  grid-template-columns: 2.9rem 1fr;
+  gap: 0.85rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.6rem 0.8rem 0.6rem 0.6rem;
+  border: 2px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  line-height: 1.4;
+}
+
+button.call:hover {
+  border-color: var(--ours);
+}
+
+.call .letter {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 2.9rem;
+  border-radius: 5px;
+  background: #d7e4ef;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.call[aria-pressed='true'] {
+  border-color: var(--ours);
+  background: #fff;
+}
+
+.call[aria-pressed='true'] .letter,
+.listen .letter {
+  background: var(--ours);
+  color: #fff;
+}
+
+.call strong {
+  display: block;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+
+.call strong + span {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.advice .firm {
+  font-size: 0.95rem;
+}
+
 .loading {
   padding: 40vh 1rem;
   text-align: center;
@@ -434,6 +497,36 @@ li > .evidence .tape {
 .tape-rounds button[aria-pressed='true']::before {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
+}
+
+/* all rounds at a glance: a gap between matches, none of the words */
+.tape.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.45rem;
+  margin: 0.8rem 0 0 -1px;
+}
+
+.strip li {
+  display: contents;
+}
+
+.strip .tape-match {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.strip + .source {
+  margin-top: 0.4rem;
+}
+
+.strip .tape-rounds button {
+  width: 13px;
+  height: 24px;
+  padding: 2px 1.5px;
 }
 
 /* --- flight plan ------------------------------------------------------------------------------------------ */

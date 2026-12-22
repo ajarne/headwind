@@ -11,8 +11,15 @@ const NEARLY = 0.995;
 export const forecast = (p: number) => (p >= NEARLY ? '99%' : percent(p));
 /** "in 71% of rounds", "in nearly every round" */
 export const inRounds = (p: number) => (p >= NEARLY ? 'in nearly every round' : `in ${percent(p)} of rounds`);
-/** The same after a first one: "… and Viper's Poison Cloud on C in 60%" */
+/** The same after a first one: "in 80% of rounds; not knowing that, in 71%" */
 export const inShort = (p: number) => (p >= NEARLY ? 'in nearly every round' : `in ${percent(p)}`);
+/** The same the way one says it on voice: "in 7 of 10 rounds". The exact number always stands beside it. */
+export function outOfTen(p: number): string {
+  const n = Math.round(p * 10);
+  if (n >= 10) return 'in nearly every round';
+  if (n === 5) return 'in half of the rounds';
+  return n ? `in ${n} of 10 rounds` : 'in hardly any round';
+}
 /** A difference between two shares, in points. */
 export const points = (p: number) => Math.round(p * 100);
 
@@ -49,3 +56,7 @@ export const article = (word: string) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
 
 /** One to five, the way one says it. */
 export const NUMBERS = ['nobody', 'one', 'two', 'three', 'four', 'five'];
+
+/** "45 min", "5 h 40 min" */
+export const duration = (minutes: number) =>
+  minutes < 90 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;

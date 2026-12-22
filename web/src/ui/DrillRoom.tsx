@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Side } from '../data/types';
-import { LIKELY } from '../engine/hazards';
 import { response, type Drill } from '../engine/drill';
 import { position } from '../scene/walks';
 import { useClock } from '../state/useClock';
@@ -8,7 +7,7 @@ import type { Match } from '../state/useMatch';
 import { useNotes } from '../state/useNotes';
 import { agentName, clock, day, forecast, mapName, percent } from './format';
 import { whereabouts } from './outlook';
-import { diagram } from './RouteMap';
+import { diagram } from './diagram';
 import { idOf } from '../map/pins';
 
 interface Props {
@@ -20,7 +19,6 @@ interface Props {
   practice: boolean;
   choices: Drill[];
   initial: string | null;
-  testCall?: (s: Drill['setup']) => void;
   exit: () => void;
   watch: (i: number) => void;
   brief: () => void;
@@ -75,7 +73,7 @@ export function DrillRoom(props: Props) {
   );
 }
 
-function Cut({ setup: s, pair, match, team, side, tape, defending, watch, brief, testCall }: Props & Drill) {
+function Cut({ setup: s, pair, match, team, side, tape, defending, watch, brief }: Props & Drill) {
   const time = useClock(8);
   const [notes, setNotes] = useNotes(match.id);
   const [feedback, report] = useState('');
@@ -179,11 +177,6 @@ function Cut({ setup: s, pair, match, team, side, tape, defending, watch, brief,
           >
             {saved ? 'In briefing' : 'Add to briefing'}
           </button>
-          {testCall && s.chance >= LIKELY && (
-            <button type="button" className="text" onClick={() => testCall(s)}>
-              Test this setup
-            </button>
-          )}
           <button type="button" className="text" onClick={brief}>
             Open briefing
           </button>

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, type ReactNode } from 'react';
 import type { Index, Side, TeamEntry } from '../data/types';
 import { agentChances, expectations, type Expected, type Outlook } from '../engine/picks';
+import { pivot } from '../engine/decide';
 import { directions } from '../engine/legs';
 import { Chart } from '../map/Chart';
 import { Scale } from '../map/ViewKeys';
@@ -9,6 +10,7 @@ import type { Link } from '../state/link';
 import { useMatch, type Match } from '../state/useMatch';
 import { useNotes } from '../state/useNotes';
 import { usePlan, type Plan } from '../state/usePlan';
+import { call, instead } from '../ui/Calls';
 import { company, obstacles } from '../ui/FlightPlan';
 import { agentName, clock, count, day, forecast, list, mapName, percent } from '../ui/format';
 import { MatchPicker } from '../ui/MatchPicker';
@@ -91,9 +93,12 @@ function Sheet({
   team,
   map,
   tape,
+  calls = [],
   children,
 }: {
   said: Headline;
+  /** what to do about it */
+  calls?: string[];
   terms: string[];
   team: string;
   map: string;
@@ -110,6 +115,13 @@ function Sheet({
       </header>
       <div className="lead">
         <h1>{said.text}</h1>
+        {calls.length > 0 && (
+          <p className="orders">
+            {calls.map((text) => (
+              <strong key={text}>{text} </strong>
+            ))}
+          </p>
+        )}
         <p>{said.detail}</p>
         <p className="quiet">
           {when}
@@ -179,7 +191,8 @@ function AttackSheet({ match, team, link, terms, theirs, plan }: Said & { theirs
   const { meta } = ground;
   const side = opponent?.meta.dfn;
   const { said, listed, five } = theirs;
-  const { way, site } = plan;
+  const { ways, way, site } = plan;
+  const turn = ways && pivot(ways, theirs.setups);
   const together = useCallback((p: number) => ground.together(p, link.size), [ground, link.size]);
   const weather = useMemo(() => climate(meta, together), [meta, together]);
   const name = meta.sites[site]!.site;
@@ -188,7 +201,14 @@ function AttackSheet({ match, team, link, terms, theirs, plan }: Said & { theirs
   const holder = side?.operator?.holders[0];
 
   return (
-    <Sheet said={said} terms={terms} team={team.name} map={match.map} tape={tapeOf(side, 'defended')}>
+    <Sheet
+      said={said}
+      terms={terms}
+      team={team.name}
+      map={match.map}
+      tape={tapeOf(side, 'defended')}
+      calls={way ? [call(ground, way, name).go, ...(turn && turn.site !== site ? [instead(ground, ways, turn)] : [])] : []}
+    >
       <figure>
         <Chart
           ground={ground}

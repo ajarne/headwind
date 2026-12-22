@@ -84,8 +84,9 @@ export interface LineUps {
   pairs: number[][];
 }
 
-/** `trap` goes off, `eye` sees you, `stall` hurts or holds you. These three stay where they are put. */
-export type Kind = 'trap' | 'eye' | 'stall' | 'flash' | 'smoke' | 'wall' | 'recon' | 'strike' | 'teleport';
+/** `trap` goes off, `eye` sees you, `stall` hurts or holds you. These three stay where they are put. The last three are never
+ * planned for: ways to move, ultimates, and what players do for themselves. */
+export type Kind = 'trap' | 'eye' | 'stall' | 'flash' | 'smoke' | 'wall' | 'recon' | 'strike' | 'move' | 'ult' | 'other';
 
 export interface AgentPick extends Tally {
   agent: string;
@@ -137,6 +138,9 @@ export interface Setup extends Placement, Tally {
 export interface MatchInfo {
   date: string;
   event: string;
+  patch: string | null;
+  /** length of the map, first buy phase to last round */
+  minutes: number;
   vs: string;
   /** name and agent, attackers first */
   players: [string, string][];
@@ -215,16 +219,17 @@ export interface TeamEntry {
   maps: Record<string, { dfn: number; atk: number }>;
 }
 
+/** `stays`: it stands where it was put. Of everything else the feed only says where the player was. */
+export type Ability = [id: string, agent: string, label: string, kind: Kind, stays: boolean];
+
 export interface Index {
   maps: { id: string; rounds: number }[];
   teams: TeamEntry[];
   us: Record<string, string>;
-  /** ability id to what kind of thing it is */
-  kinds: Record<string, Kind>;
+  /** every ability in the data. Casts name them by their place in this list. */
+  abilities: Ability[];
   /** true for the made-up league that ships with the code */
   practice: boolean;
-  /** the site has real forecasts as well, but they need a key (seal.ts) */
-  sealed?: 'locked' | 'wrong key' | undefined;
 }
 
 export interface Said {

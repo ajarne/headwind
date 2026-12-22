@@ -3,8 +3,8 @@ import type { AgentPick, LineUps, MapMeta, Side, UsualSetup } from '../../src/da
 import { agentChances, expectations, lately, type Expected } from '../../src/engine/picks';
 import { format, parse, START } from '../../src/state/link';
 import { outbreak } from '../../src/ui/ClockBar';
-import { clock, count, forecast, inRounds, inShort, list, percent } from '../../src/ui/format';
-import { aside, caveats, climate, comparison, headline, highlights, lanes, phrase, spoken, trust } from '../../src/ui/outlook';
+import { clock, count, duration, forecast, inRounds, inShort, list, outOfTen, percent } from '../../src/ui/format';
+import { caveats, climate, comparison, headline, highlights, lanes, phrase, spoken, trust } from '../../src/ui/outlook';
 import { always, setup, taped } from './toy';
 
 const row = (name: string, walk: number, p: (number | null)[]) => ({
@@ -27,6 +27,7 @@ test('lists and counts read like English', () => {
   expect(list(['A', 'B', 'C'])).toBe('A, B and C');
   expect(count(1, 'match', 'matches')).toBe('1 match');
   expect(count(1200, 'round')).toBe('1,200 rounds');
+  expect([45, 89, 120, 361].map(duration)).toEqual(['45 min', '89 min', '2 h', '6 h 1 min']);
 });
 
 test('an address survives the round trip, and nonsense falls back to the start', () => {
@@ -45,6 +46,12 @@ test('an address survives the round trip, and nonsense falls back to the start',
   expect(parse('#/nonsense?site=x&arrive=&side=up&size=9&ahead=-1&picks=<b>,')).toEqual(START);
   expect(parse('#/forecast?site=0.5&ahead=3')).toEqual(START);
   expect(parse('')).toEqual(START);
+  // the utility map keeps its question, and only where it differs from the usual one
+  const ask = { show: 'smoke' as const, only: 'dark-cover', who: '@Fog Horn', when: 'early' as const, among: 'five:jett,omen' };
+  const looked = { ...START, page: 'utility' as const, map: 'lotus', ask };
+  expect(parse(format(looked))).toEqual(looked);
+  expect(format({ ...START, page: 'utility' })).toBe('#/utility?map=haven&vs=52324&side=attack');
+  expect(parse('#/utility?show=nothing&when=never').ask).toEqual(START.ask);
 });
 
 test('the sentence about the map quotes the table, so the two cannot disagree', () => {
@@ -117,55 +124,50 @@ test('the headline leaves out what nobody can act on', () => {
   expect(highlights([home, others, real]).map((s) => s.ability)).toEqual(['real']);
 });
 
-test('the headline names the numbers and where they come from, true in every state', () => {
+test('the headline counts in rounds, and says where the number comes from, true in every state', () => {
   const tape = (hits: number) => taped({ hits, rounds: 60 });
   const say = (change: Parameters<typeof setup>[0], age = 3) => headline('They', 'haven', true, age, [setup(change)]);
   expect(say({ chance: 0.4, own: tape(36) })).toEqual({
-    text: 'Expect a Trapwire at East in 40% of rounds.',
+    text: 'Expect a Trapwire at East in 4 of 10 rounds.',
     detail:
-      'On their tape it was 60% with Cypher (other teams: 10%). But Cypher is 80% likely to come and habits fade, so expect less next match.',
+      'On their tape it came in 36 of 60 rounds with Cypher. Other teams: 10%. Cypher is 80% likely to come and habits fade, so plan on 40%, not 60%.',
   });
   // each reason only where it holds: the agent is taken for granted, or nothing fades
-  expect(say({ chance: 0.4, brought: 1, given: 0.4, own: tape(36) }).detail).toMatch(
-    /\(other teams: 10%\)\. But habits fade, so expect less next match\.$/,
-  );
+  expect(say({ chance: 0.4, brought: 1, given: 0.4, own: tape(36) }).detail).toMatch(/ Habits fade, so plan on 40%, not 60%\.$/);
   expect(say({ chance: 0.48, given: 0.6, own: tape(36) }).detail).toMatch(
-    /\(other teams: 10%\)\. But Cypher is 80% likely to come, so expect less next match\.$/,
+    / Cypher is 80% likely to come, so plan on 48%, not 60%\.$/,
   );
-  // above the tape, and other teams do it less: only said to be recent if their newest match shows it
+  // above the tape: only said to be recent if their newest match shows it
   const up = { chance: 0.79, given: 0.79, brought: 1, own: tape(27) };
-  expect(say({ ...up, lately: 0.8 }).detail).toMatch(/45% with Cypher \(.*\)\. Lately they have done it more, so expect more/);
-  expect(say({ ...up, lately: 0.4 }).detail).toMatch(/45% with Cypher \(.*\)\. Expect more next match\.$/);
-  expect(say(up).detail).toMatch(/45% with Cypher \(.*\)\. Expect more next match\.$/);
+  expect(say({ ...up, lately: 0.8 }).detail).toMatch(/ Lately they have done it more, so plan on 79%, not 45%\.$/);
+  expect(say({ ...up, lately: 0.4 }).detail).toMatch(/ Plan on 79%, not 45%\.$/);
+  expect(say(up).detail).toMatch(/ Plan on 79%, not 45%\.$/);
   expect(say({ chance: 0.5, brought: 1, own: tape(6), normal: 0.6 }).detail).toBe(
-    'On their tape it was 10% with Cypher (other teams: 60%). That is less than other teams do, so expect more next match.',
+    'On their tape it came in 6 of 60 rounds with Cypher. Other teams: 60%. Other teams do it more, so plan on 50%, not 10%.',
   );
-  expect(say({ chance: 0.5, brought: 1, own: tape(30) }).detail).toBe('On their tape it was 50% with Cypher (other teams: 10%).');
+  expect(say({ chance: 0.5, brought: 1, own: tape(30) }).detail).toMatch(/ Expect about as much next match\.$/);
   const once = taped({ hits: 11, rounds: 12, matches: 1, of: 1 });
   expect(say({ chance: 0.7, given: 0.875, own: once }).detail).toMatch(
-    /^On their tape it was 92% with Cypher \(a single match; other teams: 10%\)\. But Cypher is 80% likely to come and habits/,
+    /^On their tape it came in 11 of 12 rounds with Cypher, all in one match\. Other teams: 10%\. Cypher is 80% likely/,
   );
   expect(say({ chance: 0.4, own: tape(36) }, 70).detail).toMatch(
-    /But Cypher is 80% likely to come and that tape is 10 weeks old, so expect less next match\.$/,
+    / Cypher is 80% likely to come and that tape is 10 weeks old, so plan on 40%, not 60%\.$/,
   );
 });
 
-test('where one of two habits fades and the other does not, the sentence says which', () => {
-  const tape = (hits: number) => taped({ hits, rounds: 60 });
-  const sure = { brought: 1 };
-  const fades = setup({ ...sure, chance: 0.28, given: 0.28, own: tape(29), zone: 'West' });
-  const stays = setup({ ...sure, chance: 0.27, given: 0.27, own: tape(16), zone: 'North', label: 'Cyber Cage' });
-  expect(headline('They', 'haven', true, 3, [fades, stays]).detail).toBe(
-    'On their tape it was 48% and 27% with Cypher (other teams: 10% and 10%). Habits fade, so expect less of the first.',
-  );
-  const higher = { ...stays, chance: 0.4, given: 0.4 };
-  expect(headline('They', 'haven', true, 80, [higher, fades]).detail).toBe(
-    'On their tape it was 27% and 48% with Cypher (other teams: 10% and 10%). That tape is 11 weeks old, so expect less of the second. Expect more of the first.',
-  );
-  // nothing to tell apart: both about as on tape
-  expect(headline('They', 'haven', true, 3, [stays, { ...stays, zone: 'South' }]).detail).toMatch(
-    /\(other teams: 10% and 10%\)\.$/,
-  );
+test('rounds in ten stay close to the number they stand for', () => {
+  const words = [0.04, 0.25, 0.31, 0.46, 0.54, 0.71, 0.94, 0.95, 1].map(outOfTen);
+  expect(words).toEqual([
+    'in hardly any round',
+    'in 3 of 10 rounds',
+    'in 3 of 10 rounds',
+    'in half of the rounds',
+    'in half of the rounds',
+    'in 7 of 10 rounds',
+    'in 9 of 10 rounds',
+    'in nearly every round',
+    'in nearly every round',
+  ]);
 });
 
 test('an agent that may well stay at home gets both numbers: "in 28% of rounds" would be true of no match', () => {
@@ -173,36 +175,16 @@ test('an agent that may well stay at home gets both numbers: "in 28% of rounds" 
   const rarely = setup({ ...wall, chance: 0.28, brought: 0.35, given: 0.8, normal: 0.9, own: taped({ hits: 54, rounds: 60 }) });
   const sure = setup({ chance: 0.3, zone: 'North', label: 'Cyber Cage' });
   expect(headline('They', 'haven', true, 3, [rarely])).toEqual({
-    text: 'If they bring Viper (35% likely), expect Viper’s wall from West across A Site in 80% of rounds.',
+    text: 'If they bring Viper, expect Viper’s wall across A Site in 8 of 10 rounds.',
     detail:
-      'On their tape it was 90% with Viper (other teams: 90%). But habits fade, so expect less next match. Not knowing their picks, that is 28% of all rounds.',
+      'Viper is 35% likely to come. On their tape it came in 54 of 60 rounds with Viper. Other teams: 90%. Habits fade, so plan on 80%, not 90%.',
   });
-  // one that is nearly certain says its one number, and leaves the doubtful one to the list
-  expect(headline('They', 'haven', true, 3, [sure, rarely]).text).toBe('Expect a Cyber Cage at North in 30% of rounds.');
   // aloud, too
   expect(spoken(rarely, true)).toBe(
-    'If they bring Viper, which is 35% likely, expect Viper’s wall from West across A Site in 80% of rounds. With Viper on tape it was 90%, but habits fade.',
+    'If they bring Viper, which is 35% likely, expect Viper’s wall across A Site in 8 of 10 rounds. Habits fade, so plan on 80%, not 90%.',
   );
-  expect(spoken(rarely, false)).toBe('Viper’s wall from West across A Site, 80% if they bring Viper.');
-  expect(spoken(sure, false)).toBe('A Cyber Cage at North, 30%.');
-});
-
-test('the headline puts what other teams do next to their tape, agent by agent', () => {
-  const detail = (...top: Expected[]) => headline('They', 'haven', true, 3, top).detail;
-  const own = setup({ chance: 0.4, zone: 'East' });
-  const common = setup({ chance: 0.45, label: 'Cyber Cage', zone: 'West', given: 0.5, normal: 0.5 });
-  // in the order of the sentence before it, likeliest first
-  expect(detail(own, common)).toMatch(/^On their tape it was 50% and 50% with Cypher \(other teams: 50% and 10%\)\./);
-  const wall = setup({ chance: 0.5, agent: 'viper', kind: 'wall', label: 'Toxic Screen', zone: 'West', normal: 0.3 });
-  expect(detail(own, wall)).toBe(
-    'On their tape it was 50% with Viper (other teams: 30%) and 50% with Cypher (other teams: 10%). Cypher is 80% likely to come, so expect less of the second.',
-  );
-  // both below their tape, for both reasons
-  const faded = { ...wall, chance: 0.36, given: 0.45 };
-  // both below their tape: both agents may stay at home, and the wall fades even if Viper comes
-  expect(detail(own, faded)).toMatch(
-    /\. But Cypher is 80% and Viper 80% likely to come, and the second habit fades, so expect less next match\.$/,
-  );
+  expect(spoken(rarely, false)).toBe('Viper’s wall across A Site in 8 of 10 rounds if they bring Viper.');
+  expect(spoken(sure, false)).toBe('A Cyber Cage at North in 3 of 10 rounds.');
 });
 
 test('"What if they bring …?" is answered first', () => {
@@ -212,18 +194,10 @@ test('"What if they bring …?" is answered first', () => {
   const usual = setup({ chance: 0.35, brought: 1, given: 0.35, normal: 0.35, own: null, tape: null, usual: 0.35 });
   expect(highlights([wall, cage, usual])).toEqual([usual, wall]);
   expect(headline('They', 'haven', true, 3, [wall, cage, usual])).toEqual({
-    text: 'Expect a Trapwire at East in 35% of rounds and Viper’s wall from West in 60%.',
-    detail:
-      'Cypher is not on their tape here, so the Trapwire is what other teams do with it. On their tape the wall was 50% with Viper. Expect more next match.',
+    text: 'Expect a Trapwire at East in 4 of 10 rounds.',
+    detail: 'Cypher is not on their tape here, so this is what other teams do with that agent: 35% of rounds.',
   });
-  // and what is on their tape keeps its reason: with a surprise in the line-up nobody else is as certain as before
-  const shaken = { ...wall, chance: 0.3, brought: 0.8, given: 0.38 };
-  expect(headline('They', 'haven', true, 3, [usual, shaken]).detail).toMatch(
-    /On their tape the wall was 50% with Viper\. But Viper is 80% likely to come and habits fade, so expect less next match\.$/,
-  );
-  expect(headline('They', 'haven', true, 3, [usual]).detail).toBe(
-    'Cypher is not on their tape here, so the Trapwire is what other teams do with it.',
-  );
+  expect(spoken(usual, true)).toBe('Expect a Trapwire at East in 4 of 10 rounds. That is what other teams do with Cypher here.');
   // shown here: their own tape of it, even if something else sticks out more
   const other = setup({ chance: 0.55, agent: 'killjoy', label: 'Alarmbot', zone: 'South' });
   const asked = { ...cage, brought: 1 };
@@ -255,7 +229,10 @@ test('no forecast is printed as certain', () => {
     label: 'Toxic Screen',
     zone: 'West',
   });
-  expect(headline('They', 'haven', true, 3, [wall]).text).toBe('Expect Viper’s wall from West in nearly every round.');
+  expect(headline('They', 'haven', true, 3, [wall])).toEqual({
+    text: 'Expect Viper’s wall from West in nearly every round.',
+    detail: expect.stringMatching(/plan on 99%, not 50%\.$/) as string,
+  });
   expect(spoken(wall, true)).toMatch(/^Expect Viper’s wall from West in nearly every round\./);
 });
 
@@ -278,21 +255,6 @@ test('the headline admits when there is nothing to say', () => {
   expect(headline('They', 'haven', false, 210, []).text).toBe('They last played Haven 30 weeks before their latest match.');
   const never = [setup({ chance: 0.002 })];
   expect(headline('They', 'haven', false, 3, never).detail).toBe('Prepare for the map, not for the team.');
-});
-
-test('the spoken report gives a reason only where it holds', () => {
-  // the setup is forecast as on tape once the agent is there, so nothing fades: the agent may stay at home
-  expect(aside(setup({ chance: 0.4 }))).toBe('With Cypher on tape it was 50%, but Cypher is 80% likely to come.');
-  expect(aside(setup({ chance: 0.4, brought: 1, given: 0.4 }))).toBe('With Cypher on tape it was 50%, but habits fade.');
-  expect(aside(setup({ chance: 0.32, given: 0.4 }))).toBe(
-    'With Cypher on tape it was 50%, but Cypher is 80% likely to come and habits fade.',
-  );
-  const higher = { chance: 0.7, given: 0.8 };
-  expect(aside(setup({ ...higher, lately: 0.9 }))).toBe('With Cypher on tape it was 50%, but lately they do it more.');
-  expect(aside(setup(higher))).toBe('With Cypher on tape it was 50%.');
-  expect(aside(setup({ ...higher, normal: 0.8 }))).toBe('With Cypher on tape it was 50%, but other teams do it more.');
-  expect(aside(setup({ chance: 0.5 }))).toBe('About as often as on their tape.');
-  expect(aside(setup({ own: null }))).toBe('That is what other teams do with Cypher here.');
 });
 
 const pick = (agent: string, ahead: number, normal = 0.3): AgentPick => ({

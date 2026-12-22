@@ -14,7 +14,7 @@ import type { Wire } from '../engine/wires';
 import type { Shot } from '../scene/lines';
 import { MapScene } from '../scene/MapScene';
 import type { Field } from '../scene/storm';
-import type { Replay, Walks } from '../scene/walks';
+import type { Mark, Replay, Walks } from '../scene/walks';
 
 /** Something written on the map. When two overlap, the one with the lower rank stays. */
 export interface Pin {
@@ -44,10 +44,12 @@ interface Props {
   field: Field;
   size: number;
   walks: Walks[];
-  shots: Shot[];
-  route: Int32Array | null;
-  wire: Wire | null;
-  stations: Wire[];
+  /** everything they used, one dot each */
+  marks?: Mark[];
+  shots?: Shot[];
+  route?: Int32Array | null;
+  wire?: Wire | null;
+  stations?: Wire[];
   replay: Replay | null;
   pins: Pin[];
   /** CSS pixels covered by other things, so that the map sits in the middle of what is left */
@@ -86,6 +88,7 @@ const BESIDE = [
 ] as const;
 
 const loader = new THREE.TextureLoader();
+const NONE: never[] = []; // the same list every time, or effects would run after every render
 
 /** The plaster model on a canvas, with HTML on top for everything that is text. */
 export function MapView(props: Props) {
@@ -97,10 +100,11 @@ export function MapView(props: Props) {
     field,
     size,
     walks,
-    shots,
-    route,
-    wire,
-    stations,
+    marks = NONE,
+    shots = NONE,
+    route = null,
+    wire = null,
+    stations = NONE,
     replay,
     pins,
     inset,
@@ -174,6 +178,7 @@ export function MapView(props: Props) {
   useEffect(() => scene?.setStorm(storm, field, size), [scene, storm, field, size]);
   useEffect(() => scene?.setShots(shots), [scene, shots]);
   useEffect(() => scene?.setWalks(walks), [scene, walks]);
+  useEffect(() => scene?.setMarks(marks), [scene, marks]);
   useEffect(() => scene?.setRoute(route), [scene, route]);
   useEffect(() => scene?.setWire(wire, stations), [scene, wire, stations]);
   useEffect(() => scene?.setReplay(replay), [scene, replay]);

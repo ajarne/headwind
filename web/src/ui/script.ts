@@ -16,8 +16,8 @@ export interface Line {
   zones?: number[];
   /** setup to point at */
   setup?: Expected;
-  /** from here on the way in is drawn */
-  route?: boolean;
+  /** number of the site to which the way in is drawn */
+  route?: number;
   /** line to string */
   wire?: Wire;
 }
@@ -34,7 +34,7 @@ export function attackScript(ground: Ground, team: string, top: Expected[], said
     { text: said.text, run: [Math.max(0, said.second - 4), said.second + 5], zones: [said.zone] },
   ];
   if (!plan) return lines;
-  const { walk, site, usual, size } = plan;
+  const { walk, site, usual, size, goal, turn } = plan;
   const steps = directions(ground, walk.path, site);
   const leave = steps[0]!.at;
   const through = steps.flatMap((s) => s.zone ?? []);
@@ -44,13 +44,16 @@ export function attackScript(ground: Ground, team: string, top: Expected[], said
     {
       text: `The quiet way to ${site}: ${leave ? `wait, and leave at ${clock(leave)}` : 'go right away'}${through.length ? `, through ${list(through)}` : ''}. On the site at ${clock(walk.arrive)}.`,
       run: [0, walk.arrive],
-      route: true,
+      route: goal,
     },
     {
-      text: `For ${who} that is ${percent(walk.chance)} contact${usual === null ? '' : `, against ${percent(usual)} on the usual ways`}. Good luck.`,
+      text: `For ${who} that is ${percent(walk.chance)} contact${usual === null ? '' : `, against ${percent(usual)} on the usual ways`}.${turn ? '' : ' Good luck.'}`,
       run: [Math.max(0, walk.arrive - 12), walk.arrive],
-      route: true,
+      route: goal,
     },
+    ...(turn
+      ? [{ text: `${turn.text} Good luck.`, run: [0, turn.arrive] as Line['run'], route: turn.goal, setup: turn.setup }]
+      : []),
   ];
 }
 
@@ -60,6 +63,10 @@ interface Plan {
   /** what so many people would meet on the ways teams usually take to this site */
   usual: number | null;
   size: number;
+  /** number of the site */
+  goal: number;
+  /** "No wall? Go A through A Lobby and A Sewer." */
+  turn: { text: string; arrive: number; goal: number; setup: Expected } | null;
 }
 
 /** The same for the other half: what they open with and where to listen. */

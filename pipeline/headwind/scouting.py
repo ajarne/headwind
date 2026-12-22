@@ -38,6 +38,11 @@ PLACED = ("trap", "eye", "stall")
 LOBBED = ("smoke",)
 
 
+def stays(ability: str) -> bool:
+    """Does it stand where the crosshair was? Of everything else only the place of the player is known."""
+    return ability in SETUP and SETUP[ability][2] in PLACED
+
+
 def part(zone: str) -> str:
     """The part of the map a place belongs to: "C" for "C Link"."""
     first = zone.split(" ")[0]
@@ -210,10 +215,14 @@ def settled(at: np.ndarray, zone: np.ndarray, shape: Iterable[int]) -> np.ndarra
 
 @functools.lru_cache(maxsize=24)
 def setups(name: str, side: str = "dfn") -> pl.DataFrame:
-    """Every piece of planned utility on this map, one row per placement that stayed. ``x``, ``y`` is where it stands or
-    was launched from (see ``PLACED``) in metres, ``from_x``, ``from_y`` where its owner stood, ``dx``, ``dy`` the
-    direction of the view."""
-    abilities, until = PLANNED[side]
+    """Every piece of planned utility on this map, see ``located``."""
+    return located(name, side, *PLANNED[side])
+
+
+def located(name: str, side: str, abilities: dict[str, tuple[str, str, str]], until: int, parts: bool = True) -> pl.DataFrame:
+    """What was used of these abilities before a moment of the round, one row per placement that stayed. ``x``, ``y`` is
+    where it stands or was launched from (see ``PLACED``) in metres, ``from_x``, ``from_y`` where its owner stood, ``dx``,
+    ``dy`` the direction of the view. ``parts``: name what is lobbed after a part of the map only."""
     rounds = map_rounds(name).select("game_id", "round", "series_id", "t_start", pl.col(side).alias("team"))
     seats = table("roster").select("game_id", "seat", "player_id", "team_id", "name", "agent")
     owner = pl.col("ability").replace_strict({a: agent for a, (agent, _, _) in abilities.items()})
@@ -227,17 +236,17 @@ def setups(name: str, side: str = "dfn") -> pl.DataFrame:
         .sort("t_start", "t", "seat", "ability")
         .collect()
     )
-    stays = pl.col("ability").replace_strict(CHARGES, default=1, return_dtype=pl.Int64)
+    charges = pl.col("ability").replace_strict(CHARGES, default=1, return_dtype=pl.Int64)
     group = ["game_id", "round", "seat", "ability"]
     before = pl.col("t") < 0
     from_end = pl.col("t").cum_count(reverse=True).over([*group, before.alias("pre")])
-    casts = casts.filter(~before | (from_end <= stays))
+    casts = casts.filter(~before | (from_end <= charges))
 
     t, (zone, labels) = terrain.load(name), terrain.zones(name)
     stood = t.to_cells(casts.select("x", "y").to_numpy()).astype(np.float64)
     at = stood.copy()
     aim = casts.select("dx", "dy", "dz").fill_null(0.0).to_numpy().astype(np.float64)
-    put = np.array([abilities[a][2] in PLACED for a in casts["ability"]], bool)
+    put = np.array([stays(a) for a in casts["ability"]], bool)
     early = (casts["t"] < 0).to_numpy()
     waiting = tracks.waiting_area(name)[("atk", "dfn").index(side)]
     inside = t.floor & (t.nearest >= 0) & waiting[np.maximum(t.nearest, 0)]  # nothing gets through the barrier
@@ -247,9 +256,11 @@ def setups(name: str, side: str = "dfn") -> pl.DataFrame:
     named = np.where(spot >= 0, zone[np.maximum(spot, 0)], -1)
     for ability in casts["ability"].unique():
         same = (casts["ability"] == ability).to_numpy() & (named >= 0)
-        if abilities[ability][2] in LOBBED:  # one number for all places in that part
-            parts = [part(label) for label in labels]
-            named[same] = np.array([parts.index(p) for p in parts])[named[same]]
+        if not same.any():
+            continue
+        if parts and ability in SETUP and abilities[ability][2] in LOBBED:  # one number for all places in that part
+            within = [part(label) for label in labels]
+            named[same] = np.array([within.index(p) for p in within])[named[same]]
         else:
             named[same] = settled(at[same] / 2, named[same], (h // 2 + 1 for h in t.floor.shape))
     metres = {"x": at[:, 0] / 2, "y": at[:, 1] / 2, "from_x": stood[:, 0] / 2, "from_y": stood[:, 1] / 2}

@@ -6,9 +6,10 @@ import { framed } from './framing';
 import { OURS, THEIRS } from './palette';
 import { smoothed } from './path';
 import type { Shot } from './lines';
+import { Marks } from './marks';
 import { Ribbons } from './ribbons';
 import { Storm, type Field } from './storm';
-import { position, type Replay, type Walks } from './walks';
+import { position, type Mark, type Replay, type Walks } from './walks';
 
 interface View {
   x: number;
@@ -34,6 +35,7 @@ export class MapScene {
   private readonly streaks = new Ribbons(9000, 1.6, { order: 20 });
   private readonly lines = new Ribbons(1400, 5.5, { order: 30, depthTest: false });
   private readonly overlines = new Ribbons(1400, 2.6, { order: 31, depthTest: false });
+  private readonly marks = new Marks();
   private readonly chevrons: THREE.InstancedMesh;
   private readonly dots: THREE.InstancedMesh;
   private readonly trash: { dispose(): void }[] = [];
@@ -82,7 +84,7 @@ export class MapScene {
     sun.position.set(-60, 90, -70);
     this.scene.add(sun);
 
-    this.scene.add(this.streaks.mesh, this.lines.mesh, this.overlines.mesh);
+    this.scene.add(this.streaks.mesh, this.lines.mesh, this.overlines.mesh, this.marks.points);
     const arrow = this.keep(new THREE.BufferGeometry());
     arrow.setAttribute('position', new THREE.Float32BufferAttribute([1.5, 0, 0, -0.75, 0, -1.15, -0.75, 0, 1.15], 3));
     this.chevrons = new THREE.InstancedMesh(
@@ -255,6 +257,7 @@ export class MapScene {
   setSecond(second: number): void {
     this.second = second;
     this.storm.show(second);
+    this.marks.show(second, this.renderer.getPixelRatio());
     this.drawMoving();
     this.requestRender();
   }
@@ -270,6 +273,13 @@ export class MapScene {
   setShots(shots: Shot[]): void {
     this.shots = shots;
     this.drawLines();
+    this.requestRender();
+  }
+
+  /** Everything they used, as dots. */
+  setMarks(marks: Mark[]): void {
+    this.marks.set(marks, (x, y) => this.world(x, y, 0.3));
+    this.marks.show(this.second, this.renderer.getPixelRatio());
     this.requestRender();
   }
 
@@ -373,8 +383,10 @@ export class MapScene {
     for (const w of this.walks) {
       const color = w.side === 'ours' ? blue : red;
       const rows = w.only ?? Array.from({ length: w.rounds }, (_, i) => i);
-      const strength = Math.min(0.75, 0.2 + 26 / (rows.length * (w.to - w.from)));
-      for (const r of rows) for (let p = w.from; p < w.to; p++) this.streak(w.data, (r * w.players + p) * 200, color, strength);
+      const strength = Math.min(0.75, 0.2 + 26 / (rows.length * (w.who ? 1 : w.to - w.from)));
+      for (const r of rows)
+        for (let p = w.from; p < w.to; p++)
+          if (!w.who || w.who[r] === p - w.from) this.streak(w.data, (r * w.players + p) * 200, color, strength);
     }
     const m = new THREE.Matrix4();
     let n = 0;
@@ -535,6 +547,7 @@ export class MapScene {
     cancelAnimationFrame(this.queued);
     this.controls.dispose();
     this.storm.dispose();
+    this.marks.dispose();
     for (const r of [this.streaks, this.lines, this.overlines]) r.dispose();
     this.chevrons.dispose();
     this.dots.dispose();

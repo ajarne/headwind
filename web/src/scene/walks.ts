@@ -9,6 +9,8 @@ export interface Walks {
   side: 'ours' | 'theirs';
   /** only these rounds */
   only?: number[];
+  /** only this one player of each round, counted from `from`, 255 for nobody */
+  who?: Uint8Array;
 }
 
 /** One recorded round, all ten players. */
@@ -35,3 +37,13 @@ export function lastSeen(data: Uint8Array, base: number): [number, number] | nul
   for (let s = 99; s >= 0; s--) if (data[base + s * 2] !== 255) return position(data, base, s);
   return null;
 }
+
+/** Something that happened somewhere at some second of a round. */
+export interface Mark {
+  x: number;
+  y: number;
+  second: number;
+}
+
+/** From this second on every mark is shown, whenever it was made. */
+export const ALL = 99;

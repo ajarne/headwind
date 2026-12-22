@@ -1,5 +1,5 @@
 import { useMemo, type RefObject } from 'react';
-import type { Kind, MatchInfo, RoundInfo } from '../data/types';
+import type { Kind, MapMeta, MatchInfo, RoundInfo } from '../data/types';
 import type { Ground } from '../engine/ground';
 import type { Expected } from '../engine/picks';
 import type { Walk } from '../engine/planner';
@@ -22,7 +22,8 @@ export interface Watched {
   match: MatchInfo;
   /** first of the opponent's five players */
   from: number;
-  kinds: Record<string, Kind>;
+  /** everything they used in it */
+  gear: { kind: Kind; x: number; y: number; second: number }[];
 }
 
 interface PinInput {
@@ -47,15 +48,7 @@ export function usePins(input: PinInput): Pin[] {
   const { ground, setups, picked, onPick, lit, site, walk, wire, test, stations, onWire, watched, view } = input;
   return useMemo(() => {
     const { meta } = ground;
-    const pins: Pin[] = meta.sites.map((s, i) => ({
-      id: `site ${s.site}`,
-      x: s.x,
-      y: s.y,
-      lift: 1,
-      rank: 0,
-      hold: 'fixed',
-      node: <span className={`site${i === site ? ' goal' : ''}`}>{s.site}</span>,
-    }));
+    const pins = sitePins(meta, site);
     if (watched) return [...pins, ...replayed(watched)];
     setups.forEach((s, i) => {
       const id = idOf(s);
@@ -92,19 +85,7 @@ export function usePins(input: PinInput): Pin[] {
         node: <span className="tag">{show(walk.arrive)}</span>,
       });
     }
-    const spoken = new Set(lanes(meta, 10).map((r) => r.zone));
-    meta.zones.forEach((name, z) => {
-      const at = meta.zoneAt[z];
-      if (!at || / Site$/.test(name) || (!spoken.has(z) && !lit.includes(z))) return;
-      pins.push({
-        id: `zone ${name}`,
-        x: at[0],
-        y: at[1],
-        lift: 0.2,
-        rank: lit.includes(z) ? 0.8 : 2 + z * 0.01,
-        node: <span className={`zone${lit.includes(z) ? ' lit' : ''}`}>{name}</span>,
-      });
-    });
+    pins.push(...zonePins(meta, lit));
     stations.forEach((line, i) => {
       const s = meta.stations[i]!;
       if (wire?.every((v, k) => Math.abs(v - line[k]!) < 0.01)) return;
@@ -167,6 +148,37 @@ export function usePins(input: PinInput): Pin[] {
   }, [ground, setups, picked, onPick, lit, site, walk, wire, test, stations, onWire, watched, view]);
 }
 
+/** The letters of the sites. */
+export const sitePins = (meta: MapMeta, goal = -1): Pin[] =>
+  meta.sites.map((s, i) => ({
+    id: `site ${s.site}`,
+    x: s.x,
+    y: s.y,
+    lift: 1,
+    rank: 0,
+    hold: 'fixed',
+    node: <span className={`site${i === goal ? ' goal' : ''}`}>{s.site}</span>,
+  }));
+
+/** Names of the places that come up most, and of those to point at. */
+export function zonePins(meta: MapMeta, lit: number[]): Pin[] {
+  const spoken = new Set(lanes(meta, 10).map((r) => r.zone));
+  return meta.zones.flatMap((name, z): Pin[] => {
+    const at = meta.zoneAt[z];
+    if (!at || / Site$/.test(name) || (!spoken.has(z) && !lit.includes(z))) return [];
+    return [
+      {
+        id: `zone ${name}`,
+        x: at[0],
+        y: at[1],
+        lift: 0.2,
+        rank: lit.includes(z) ? 0.8 : 2 + z * 0.01,
+        node: <span className={`zone${lit.includes(z) ? ' lit' : ''}`}>{name}</span>,
+      },
+    ];
+  });
+}
+
 /** Is there floor at a position in metres? */
 export const isFloor = (ground: Ground) => (x: number, y: number) =>
   x >= 0 &&
@@ -176,7 +188,7 @@ export const isFloor = (ground: Ground) => (x: number, y: number) =>
   ground.floor[Math.floor(y * 2) * ground.cols2 + Math.floor(x * 2)] === 1;
 
 /** Who is who, what they used and where they fell. */
-function replayed({ data, index, round, match, from, kinds }: Watched): Pin[] {
+export function replayed({ data, index, round, match, from, gear: used }: Watched): Pin[] {
   const base = (p: number) => (index * 10 + p) * 200;
   const names = match.players.slice(from, from + 5).map(([, agent], k): Pin => ({
     id: `player ${k}`,
@@ -187,16 +199,16 @@ function replayed({ data, index, round, match, from, kinds }: Watched): Pin[] {
     rank: 1 + k * 0.01,
     node: <span className="who">{agentName(agent)}</span>,
   }));
-  const gear = round.gear.map(([ability, x, y, at], k): Pin => ({
+  const gear = used.map(({ kind, x, y, second: at }, k): Pin => ({
     id: `gear ${k}`,
-    x: x + 0.5,
-    y: y + 0.5,
-    at: (second) => (second >= at ? [x + 0.5, y + 0.5] : null),
+    x,
+    y,
+    at: (second) => (second >= at ? [x, y] : null),
     rank: 0.5 + k * 0.01,
     hold: 'flag',
     node: (
       <span className="gear">
-        <Sign kind={kinds[ability] ?? 'trap'} size={13} />
+        <Sign kind={kind} size={13} />
       </span>
     ),
   }));
@@ -220,7 +232,7 @@ function replayed({ data, index, round, match, from, kinds }: Watched): Pin[] {
 }
 
 /** Chance as a share of a circle. */
-function Ring({ share }: { share: number }) {
+export function Ring({ share }: { share: number }) {
   return (
     <svg className="ring" viewBox="0 0 34 34" aria-hidden="true">
       <circle cx="17" cy="17" r="14.5" />

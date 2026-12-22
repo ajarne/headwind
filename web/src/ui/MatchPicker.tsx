@@ -1,5 +1,5 @@
 import type { Index } from '../data/types';
-import type { Link } from '../state/link';
+import { ANYTHING, type Link } from '../state/link';
 import { day, mapName, NUMBERS } from './format';
 import { caveats, HORIZONS, newest } from './outlook';
 import { Practice } from './Practice';
@@ -15,22 +15,66 @@ interface Props {
 }
 
 /** Choices that belong to one match and make no sense in the next. */
-const FRESH = { site: -1, arrive: 0, picks: [] };
+const FRESH = { site: -1, arrive: 0, picks: [], ask: ANYTHING };
+
+type Choice = Pick<Props, 'index' | 'link' | 'go'>;
+
+export function TeamSelect({ index, link, go }: Choice) {
+  const ours = index.teams.filter((t) => t.id in index.us);
+  const circuits = [...new Set(index.teams.map((t) => t.event.split(' - ')[0]!))];
+  return (
+    <select aria-label="Opponent" value={link.team} onChange={(e) => go({ ...FRESH, team: e.target.value })}>
+      {circuits.map((c) => (
+        <optgroup key={c} label={c}>
+          {index.teams
+            .filter((t) => t.event.startsWith(c) && !(t.id in index.us))
+            .map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+        </optgroup>
+      ))}
+      {ours.length > 0 && (
+        <optgroup label="Scout yourselves">
+          {ours.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </optgroup>
+      )}
+    </select>
+  );
+}
+
+/** "on Haven, 100 rounds on tape", the maps they have played most first. */
+export function MapSelect({ index, link, go }: Choice) {
+  const team = index.teams.find((t) => t.id === link.team)!;
+  const size = (id: string) => team.maps[id]?.[link.side === 'attack' ? 'dfn' : 'atk'] ?? 0;
+  const maps = index.maps.map((m) => m.id).sort((a, b) => size(b) - size(a));
+  return (
+    <span className="where">
+      on{' '}
+      <select aria-label="Map" value={link.map} onChange={(e) => go({ ...FRESH, map: e.target.value })}>
+        {maps.map((id) => (
+          <option key={id} value={id}>
+            {mapName(id)}
+            {size(id) ? `, ${size(id)} rounds on tape` : ', no tape'}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
 
 /** "Attacking FlyQuest Red on Haven, a week after their latest match, two together": a sentence one can edit. */
 export function MatchPicker({ index, link, go, sides = true, age }: Props) {
   const team = index.teams.find((t) => t.id === link.team)!;
-  const ours = index.teams.filter((t) => t.id in index.us);
-  const circuits = [...new Set(index.teams.map((t) => t.event.split(' - ')[0]!))];
-  const size = (id: string) => {
-    const on = team.maps[id];
-    return (on && on[link.side === 'attack' ? 'dfn' : 'atk']) ?? 0;
-  };
-  const maps = index.maps.map((m) => m.id).sort((a, b) => size(b) - size(a));
   const warnings = caveats(team, newest(index.teams), link.map, age);
   return (
     <form className="match" onSubmit={(e) => e.preventDefault()}>
-      {index.practice && <Practice sealed={index.sealed} />}
+      {index.practice && <Practice />}
       {sides ? (
         <>
           <select
@@ -45,39 +89,7 @@ export function MatchPicker({ index, link, go, sides = true, age }: Props) {
       ) : (
         'Against '
       )}
-      <select aria-label="Opponent" value={team.id} onChange={(e) => go({ ...FRESH, team: e.target.value })}>
-        {circuits.map((c) => (
-          <optgroup key={c} label={c}>
-            {index.teams
-              .filter((t) => t.event.startsWith(c) && !(t.id in index.us))
-              .map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-          </optgroup>
-        ))}
-        {ours.length > 0 && (
-          <optgroup label="Scout yourselves">
-            {ours.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </optgroup>
-        )}
-      </select>{' '}
-      <span className="where">
-        on{' '}
-        <select aria-label="Map" value={link.map} onChange={(e) => go({ ...FRESH, map: e.target.value })}>
-          {maps.map((id) => (
-            <option key={id} value={id}>
-              {mapName(id)}
-              {size(id) ? `, ${size(id)} rounds on tape` : ', no tape'}
-            </option>
-          ))}
-        </select>
-      </span>
+      <TeamSelect {...{ index, link, go }} /> <MapSelect {...{ index, link, go }} />
       <span className="terms">
         <select aria-label="When you play them" value={link.ahead} onChange={(e) => go({ ahead: Number(e.target.value) })}>
           {HORIZONS.map((h, i) => (

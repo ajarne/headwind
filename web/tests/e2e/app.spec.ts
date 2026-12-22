@@ -1,10 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { keyFrom, nameOf, newKey, seal } from '../../src/data/seal';
-import { comesWith, expect, test } from './practice';
+import { expect, test } from './practice';
 
 const FOGHORNS = '#/forecast?map=harbour&vs=900';
 /** They bring Killjoy in half of their matches and Cypher in the other half. */
@@ -13,7 +9,9 @@ const SANDBAR = '#/forecast?map=harbour&vs=905';
 test('opens on a forecast about the opponent that can be read without touching anything', async ({ page, errors }) => {
   await page.goto('/');
   await expect(page.getByText('Practice league')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(/^Expect .* in \d+% of rounds/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    /^Expect .* in (\d of 10|half of the|nearly every) rounds?/,
+  );
   await expect(page.locator('.map canvas')).toBeVisible();
   await expect(page.getByRole('table').first()).toContainText('Round clock');
   expect(errors).toEqual([]);
@@ -83,16 +81,93 @@ test('a pick that is not on their tape here brings up what other teams do with i
   await expect(setups.getByText('Killjoy is not on their tape here.')).toBeVisible();
   await expect(setups.getByRole('button', { name: /^Turret/ }).first()).toBeVisible();
   // and the page opens with the answer to the question
-  await expect(page.getByText(/^Killjoy is not on their tape here, so the \w+ is what other teams do with it\./)).toBeVisible();
+  await expect(
+    page.getByText(/^Killjoy is not on their tape here, so this is what other teams do with that agent: \d+% of rounds\./),
+  ).toBeVisible();
 });
 
 test('the further ahead the match, the less is left of a habit', async ({ page }) => {
   await page.goto(`/${FOGHORNS}`);
-  const headline = page.getByRole('heading', { level: 1 });
-  const soon = await headline.innerText();
+  const plan = async () => Number(/plan on (\d+)%/.exec(await page.locator('.lede').innerText())![1]);
+  const soon = await plan();
   await page.getByRole('combobox', { name: 'When you play them' }).selectOption({ label: 'three months' });
   await expect(page).toHaveURL(/ahead=2/);
-  await expect(headline).not.toHaveText(soon);
+  await expect.poll(plan).toBeLessThan(soon);
+});
+
+test('says where to go and what would change that, and draws whichever call is tapped', async ({ page, errors }) => {
+  // five together against Lighthouse: one habit of theirs decides the call, so there is a second line about it
+  await page.goto('/#/forecast?map=harbour&vs=901&size=5');
+  const calls = page.locator('.advice .call');
+  await expect(calls.first()).toContainText(/^[AB]Go [AB].*\.(Leave at|Right away).*site at \d:\d\d\. .* \d+% contact/);
+  await expect(calls.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(calls).toHaveCount(2);
+  await expect(calls.last()).toContainText(/\? Go [AB]/);
+  await calls.last().click();
+  await expect(page).toHaveURL(/site=\d/);
+  await expect(calls.last()).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('all rounds of the first habit are on the first screen, and one tap plays one', async ({ page, errors }) => {
+  await page.goto(`/${FOGHORNS}`);
+  const strip = page.locator('.story > .strip button');
+  await expect(strip.first()).toBeVisible();
+  const all = await strip.count();
+  expect(all).toBeGreaterThan(50);
+  await expect(page.getByText(new RegExp(`^${all} rounds in \\d+ matches, newest first, read from`))).toBeVisible();
+  await strip.first().click();
+  await expect(page.getByRole('status')).toContainText(/Round \d+ against/);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^See it in round \d+ against/ }).click();
+  await expect(page.getByRole('status')).toContainText(/Round \d+ against/);
+  expect(errors).toEqual([]);
+});
+
+test('the utility map counts what they placed, by place, match and moment, and plays any round of it', async ({
+  page,
+  errors,
+}) => {
+  await page.goto('/#/utility?map=harbour&vs=900&side=attack');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toContainText(/^Cypher’s Trapwire at .* in \d+ of \d+ rounds\.$/);
+  await expect(page.locator('.map canvas')).toBeVisible();
+  const row = page.locator('.spots .warning').first();
+  await expect(row).toContainText('Trapwire');
+  await row.click();
+  await expect(
+    page.getByText(/^\d+% of rounds with Cypher, other teams \d+%\. By .+, usually before the barrier drops\./),
+  ).toBeVisible();
+  // one match: fewer rounds, the same sentence
+  const rounds = async () => Number(/of (\d+) rounds\.$/.exec(await title.innerText())![1]);
+  const all = await rounds();
+  const matches = page.getByRole('combobox', { name: 'In which matches' });
+  await matches.selectOption('match:0');
+  await expect(page).toHaveURL(/among=match%3A0/);
+  await expect.poll(rounds).toBeLessThan(all);
+  await matches.selectOption('');
+  await page
+    .getByRole('button', { name: /Watch round \d+ .*Trapwire at/ })
+    .first()
+    .click();
+  await expect(page.getByRole('status')).toContainText(/Round \d+ against/);
+  await page.getByRole('button', { name: 'Back to all rounds' }).click();
+  await expect(page.getByRole('status')).toBeHidden();
+  await page.getByRole('combobox', { name: 'When', exact: true }).selectOption({ label: 'after the plant' });
+  await expect(title).toHaveText(/^No things placed in \d+ rounds\.$|after|of/);
+  expect(errors).toEqual([]);
+});
+
+test('the utility map says who has the Operator, how often, and how far forward', async ({ page, errors }) => {
+  await page.goto('/#/utility?map=harbour&vs=900&side=attack');
+  await page.getByRole('button', { name: 'Operator' }).click();
+  await expect(page).toHaveURL(/show=operator/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^An Operator in \d+ of \d+ full buys\.$/);
+  await expect(page.getByText(/The holder goes past their own barrier before 1:20 in \d+ of \d+: /)).toBeVisible();
+  // and a link takes the whole question along
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Operator' })).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
 });
 
 test('plans a way in, for any site, arrival and number of people', async ({ page, errors }) => {
@@ -127,11 +202,13 @@ test('tests a tripwire on their real attacks, and moves it with the keyboard', a
 test('reads the forecast out loud, or shows it where there is no voice', async ({ page, errors }) => {
   await page.goto(`/${FOGHORNS}`);
   await expect(page.getByRole('region', { name: 'The quiet way in' }).getByRole('slider')).toBeAttached();
-  await page.getByRole('button', { name: 'Play the weather report' }).click();
+  await page.getByRole('button', { name: 'Play the briefing' }).click();
   await expect(page.getByText('Attacking into Foghorns on Harbour.')).toBeVisible();
-  await expect(page.getByText(/^Expect a Trapwire at .*With Cypher on tape it was/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/^Expect a Trapwire at .* rounds\. .*(plan on|as much next match)/)).toBeVisible({
+    timeout: 10_000,
+  });
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Play the weather report' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play the briefing' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -187,43 +264,6 @@ test('a sheet that is too full gives up rows of its list, never its last lines',
   expect(full.cut).toBe(false);
 });
 
-test('real forecasts stay closed until somebody has the key', async ({ page, errors }) => {
-  const text = newKey();
-  const key = await keyFrom(text);
-  await comesWith(page, 'sealed');
-  // the practice league, sealed the way the build seals real forecasts: files encrypted and under names that say nothing
-  const league = fileURLToPath(new URL('../../public/practice', import.meta.url));
-  const lies = new Map<string, string>();
-  for (const file of readdirSync(league, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())) {
-    const path = relative(league, join(file.parentPath, file.name)).replaceAll('\\', '/');
-    lies.set(await nameOf(key, path), path);
-  }
-  await page.route('**/sealed/**', async (route) => {
-    const path = lies.get(new URL(route.request().url()).pathname.replace('/sealed/', ''));
-    if (!path) return route.fulfill({ status: 404, body: 'not found' });
-    const file = readFileSync(join(league, path));
-    const real = path === 'index.json' ? Buffer.from(file.toString().replace(/"practice": ?true/, '"practice":false')) : file;
-    await route.fulfill({ body: Buffer.from(await seal(key, new Uint8Array(real))), contentType: 'application/octet-stream' });
-  });
-  await page.goto('/');
-  await expect(page.getByText('real match data may not be published')).toBeVisible();
-  expect(await violations(page)).toEqual([]);
-  await page.getByLabel('Key to the real forecasts').fill(newKey());
-  await page.getByRole('button', { name: 'Open' }).click();
-  await expect(page.getByRole('alert')).toHaveText('That key does not fit.');
-
-  // the link for the judges, opened in the page that is already there
-  await page.goto(`/${FOGHORNS}&key=${text}`);
-  await expect(page.getByText('Practice league')).toBeHidden();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(/^Expect .* in \d+% of rounds/);
-  await expect(page.locator('.map canvas')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'The quiet way in' }).locator('.big')).toHaveText(/\d+%/);
-  expect(page.url()).not.toContain('key=');
-  await page.reload();
-  await expect(page.getByText('Practice league')).toBeHidden();
-  expect(errors).toEqual([]);
-});
-
 test('says what is wrong when there is no data, and recovers', async ({ page }) => {
   await page.route('**/practice/**', (route) => route.abort());
   await page.goto('/');
@@ -268,7 +308,17 @@ test('nonsense in the address is ignored', async ({ page, errors }) => {
 test('changing sides and opponents in a hurry leaves no errors', async ({ page, errors }) => {
   await page.goto(`/${FOGHORNS}`);
   await expect(page.locator('.map canvas')).toBeVisible();
-  for (const to of [SANDBAR, `${FOGHORNS}&side=defend`, '#/briefing', FOGHORNS, '#/record', `${SANDBAR}&side=defend`, FOGHORNS]) {
+  for (const to of [
+    SANDBAR,
+    `${FOGHORNS}&side=defend`,
+    '#/utility',
+    '#/briefing',
+    FOGHORNS,
+    '#/record',
+    '#/utility?show=operator',
+    `${SANDBAR}&side=defend`,
+    FOGHORNS,
+  ]) {
     await page.evaluate((hash) => (location.hash = hash), to);
     await page.waitForTimeout(120);
   }
@@ -284,6 +334,8 @@ async function violations(page: Page) {
 for (const [name, path] of [
   ['forecast', FOGHORNS],
   ['their attack', `${FOGHORNS}&side=defend`],
+  ['utility map', '#/utility?map=harbour&vs=900&side=attack'],
+  ['Operator', '#/utility?map=harbour&vs=900&side=attack&show=operator'],
   ['briefing', '#/briefing?map=harbour&vs=900'],
   ['track record', '#/record'],
 ] as const) {

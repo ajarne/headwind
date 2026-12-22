@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import os
 from pathlib import Path
 
@@ -48,6 +49,9 @@ if PRACTICE:
     MAPS = ("harbour",)
 
 # --- vocabulary ---------------------------------------------------------------------------------------
+#: Every ability in the data: id -> (agent, label, kind). Its place in this list is its number in the files of the app.
+with Path(__file__).with_name("abilities.csv").open(encoding="utf-8") as _file:
+    ABILITIES = {row["id"]: (row["agent"], row["label"], row["kind"]) for row in csv.DictReader(_file)}
 GUNS = (
     "classic",
     "shorty",
@@ -102,5 +106,5 @@ OPENING = SETUP | {
     "flashpoint": ("breach", "Flashpoint", "flash"),
     "guiding-light": ("skye", "Guiding Light", "flash"),
     "blindside": ("yoru", "Blindside", "flash"),
-    "gatecrash": ("yoru", "Gatecrash", "teleport"),
+    "gatecrash": ("yoru", "Gatecrash", "move"),
 }

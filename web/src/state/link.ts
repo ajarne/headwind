@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { SHOWS, WHENS, type Question } from '../engine/used';
 
 /** Everything that identifies what is on screen lives in the address, so any view can be sent to a teammate. */
 export interface Link {
-  page: 'forecast' | 'record' | 'briefing';
+  page: 'forecast' | 'utility' | 'record' | 'briefing';
   map: string;
   team: string;
   side: 'attack' | 'defend';
@@ -16,7 +17,11 @@ export interface Link {
   ahead: number;
   /** what if they bring these agents? */
   picks: string[];
+  /** what the utility map shows */
+  ask: Question;
 }
+
+export const ANYTHING: Question = { show: 'placed', only: '', who: '', when: 'any', among: '' };
 
 export const START: Link = {
   page: 'forecast',
@@ -28,9 +33,10 @@ export const START: Link = {
   size: 2,
   ahead: 0,
   picks: [],
+  ask: ANYTHING,
 };
 
-const PAGES = ['forecast', 'record', 'briefing'] as const;
+const PAGES = ['forecast', 'utility', 'record', 'briefing'] as const;
 
 export function parse(hash: string): Link {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?');
@@ -53,12 +59,24 @@ export function parse(hash: string): Link {
     size: whole('size', START.size, 1, 5),
     ahead: whole('ahead', START.ahead, 0, 2),
     picks: [...new Set((q.get('picks') ?? '').split(',').filter((p) => /^[a-z/]{2,12}$/.test(p)))].slice(0, 5),
+    ask: {
+      show: SHOWS.find((s) => s.id === q.get('show'))?.id ?? ANYTHING.show,
+      only: q.get('only') ?? '',
+      who: q.get('who') ?? '',
+      when: WHENS.find((w) => w === q.get('when')) ?? 'any',
+      among: q.get('among') ?? '',
+    },
   };
 }
 
 export function format(link: Link): string {
   if (link.page === 'record') return '#/record';
   const q = new URLSearchParams({ map: link.map, vs: link.team, side: link.side });
+  if (link.page === 'utility') {
+    for (const [name, value] of Object.entries(link.ask) as [keyof Question, string][])
+      if (value !== ANYTHING[name]) q.set(name, value);
+    return `#/utility?${q}`;
+  }
   if (link.site >= 0) q.set('site', String(link.site));
   if (link.arrive > 0) q.set('arrive', String(link.arrive));
   if (link.size !== START.size) q.set('size', String(link.size));

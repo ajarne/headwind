@@ -16,13 +16,17 @@
     margin-inline: 1rem;
   }
 
-  .story > :is(.match, h1, .lede, .story-actions) {
+  .story > :is(.match, .shows, h1, .advice),
+  .utility .story > .lede {
     order: -1;
   }
 
   .story > .story-actions {
-    margin-bottom: 1.2rem;
     align-self: start;
+  }
+
+  .story > .strip {
+    margin-inline: 1rem;
   }
 
   .story > :last-child {
@@ -45,7 +49,7 @@
   }
 
   .masthead,
-  .on-forecast .masthead {
+  .with-map .masthead {
     position: absolute;
     gap: 1.2rem;
   }
@@ -138,6 +142,27 @@
     white-space: nowrap;
   }
 
+  .masthead nav .long {
+    display: none;
+  }
+
+  .masthead nav .short,
+  .masthead nav .long:only-child {
+    display: inline;
+  }
+
+  .shows button {
+    flex: none;
+  }
+
+  /* one row to swipe through, so that the map stays on the first screen */
+  .shows {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: 0 !important;
+    padding: 0 1rem 0.3rem;
+  }
+
   .brand {
     font-size: 1.15rem;
   }
@@ -164,6 +189,14 @@
   .warning .gauge {
     grid-row: 2;
     grid-column: 2 / 4;
+  }
+
+  .warning.spot {
+    grid-template-columns: 2.1rem minmax(0, 1fr) auto 5.2rem;
+  }
+
+  .trend > span {
+    width: 5px;
   }
 
   .evidence {

@@ -4,7 +4,7 @@ import type { Kind } from '../data/types';
  * Signs for the map, after the symbols on weather charts: lightning for what goes off, fog for smoke, a front for a
  * wall, showers for what falls on you, an eye for what sees you.
  */
-export function Sign({ kind, size = 18 }: { kind: Kind | 'operator' | 'people'; size?: number }) {
+export function Sign({ kind, size = 18 }: { kind: Kind | 'operator' | 'odin' | 'people'; size?: number }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -36,10 +36,13 @@ const SIGNS = {
   wall: <path d="M3 17.5h18M5 17.5a3.2 3.2 0 0 1 6.4 0M12.6 17.5a3.2 3.2 0 0 1 6.4 0M12 4v6" />,
   recon: <path d="M12 20V9M12 9a3 3 0 1 0 0-.1M6.6 13.6a7.6 7.6 0 0 1 0-9.4M17.4 4.2a7.6 7.6 0 0 1 0 9.4" />,
   strike: <path d="M4 18 9.5 8l4 6.5L20 5M20 5h-5M20 5v5" />,
-  teleport: <path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6M18.5 2.8v4h-4M5.5 21.2v-4h4" />,
+  move: <path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6M18.5 2.8v4h-4M5.5 21.2v-4h4" />,
+  ult: <path d="M12 3.2 14.6 9l6.2.6-4.7 4.1 1.4 6.1L12 16.6l-5.5 3.2 1.4-6.1-4.7-4.1L9.4 9z" />,
+  other: <path d="M12 5v14M5 12h14" />,
   people: (
     <path d="M9 11a3.4 3.4 0 1 0 0-6.8A3.4 3.4 0 0 0 9 11ZM2.8 20c.4-3.6 2.8-5.6 6.2-5.6s5.8 2 6.2 5.6M16 4.6a3.2 3.2 0 0 1 0 6M18.2 14.8c1.8.8 2.8 2.6 3 5.2" />
   ),
+  odin: <path d="M3 10h13l5-2v4h-5l-1 3H8l-2 4H3zM10 15v3" />,
   operator: (
     <>
       <circle cx="12" cy="12" r="6" />

@@ -1,5 +1,4 @@
 .story-actions,
-.open-drill,
 .drill header,
 .drill-strip,
 .drill-rates,
@@ -15,22 +14,6 @@
   flex-wrap: wrap;
   margin-top: 1.15rem;
   gap: 0.55rem;
-}
-.story-actions .play-report {
-  margin: 0;
-}
-.open-drill {
-  min-height: 2.5rem;
-  gap: 0.4rem;
-  font-weight: bold;
-  border: 1px solid var(--ours);
-  color: var(--ours);
-  padding: 0.38rem 0.8rem;
-  border-radius: 6px;
-  background: var(--paper);
-}
-.open-drill:hover {
-  background: white;
 }
 .story > dialog.drill {
   margin: auto;

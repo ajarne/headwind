@@ -2,7 +2,8 @@
  * Reads what the app says about every opponent, map and side of a league, and checks each number and each reason against
  * the rows that stand beside it on the page:
  *
- * - the headline with its reasons, at three horizons with no picks and with each single pick;
+ * - the headline with its counts and reasons, at three horizons with no picks and with each single pick;
+ * - the call, what is said about it, and the one setup that would change it, worked out again from contact and setups;
  * - the spoken setup lines, including a lead setup that is not first in the list;
  * - the formatter used in lists and chips: no forecast printed as certain;
  * - every verdict about the quiet way in, for one to five together, at every arrival time the chart offers, for three
@@ -16,22 +17,20 @@ import { gunzipSync } from 'node:zlib';
 import { decode } from '../../src/data/container';
 import type { Index, MapMeta, TeamMeta } from '../../src/data/types';
 import { Ground } from '../../src/engine/ground';
+import { pivot } from '../../src/engine/decide';
 import { crossed, effort, guarding, hazards } from '../../src/engine/hazards';
 import { agentChances, expectations, onTape, type Expected } from '../../src/engine/picks';
 import { arriving, Planner, type Walk } from '../../src/engine/planner';
 import { easiest, type Way } from '../../src/state/usePlan';
 import { verdict } from '../../src/ui/FlightPlan';
-import { AGENTS, agentName, capital, forecast, percent } from '../../src/ui/format';
+import { call } from '../../src/ui/Calls';
+import { AGENTS, agentName, capital, clock, forecast, percent } from '../../src/ui/format';
 import { headline, highlights, phrase, spoken, type Headline } from '../../src/ui/outlook';
 
 function open<T>(from: URL, path: string) {
   const raw = gunzipSync(readFileSync(new URL(path, from)));
   return decode<T>(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
 }
-
-/** "71%" as 71; "nearly every round" stands for what would round to 100%. */
-const numbers = (text: string) => [...text.matchAll(/\d+%/g)].map((hit) => Number(hit[0].slice(0, -1)));
-const said = (text: string, p: number) => (text === 'nearly every round' ? p >= 0.995 : text === `${Math.round(p * 100)}%`);
 
 /** Two shares this far apart are told apart in words; a part of a gap counts as a reason from one point on; from FAR on a
  * number needs a reason, not just a word (METHOD.md). */
@@ -40,156 +39,65 @@ const PART = 0.01;
 const FAR = 0.1;
 /** Tape this many days old explains a forecast by its age. */
 const OLD = 45;
+/** From this chance on an agent is taken as coming (METHOD.md). */
+const SURE = 0.8;
 
-/** What is true of one row, so that a sentence may say it. */
-interface Truth {
-  gap: number;
-  down: boolean;
-  up: boolean;
-  /** below: the agent may stay at home and that takes more than a point off; the habit fades even with the agent */
-  picks: boolean;
-  fades: boolean;
-  /** above: their newest match with the agent had more of it; other teams with the agent do more */
-  lately: boolean;
-  others: boolean;
+/** "in 7 of 10 rounds" must not be further from the forecast than half a round in ten. */
+function rounded(words: string, p: number): boolean {
+  const few = /^in (\d) of 10 rounds$/.exec(words);
+  const share = few
+    ? Number(few[1]) / 10
+    : { 'in nearly every round': 1, 'in half of the rounds': 0.5, 'in hardly any round': 0 }[words];
+  return share !== undefined && Math.abs(share - p) <= 0.05 + 1e-9;
 }
 
-function truth(row: Expected, shown: number): Truth {
-  const tape = onTape(row.own!);
-  const gap = shown - tape;
-  const [down, up] = [gap < -CLEAR, gap > CLEAR];
-  return {
-    gap,
-    down,
-    up,
-    picks: down && row.given - shown > PART,
-    fades: down && tape - row.given > PART,
-    lately: up && row.lately != null && row.lately > tape + PART,
-    others: up && row.normal > tape + PART,
-  };
-}
+/** The names a row may go by in a sentence: in full, or a wall by the first place it covers. */
+const namesOf = (s: Expected) => [
+  phrase(s),
+  ...(s.kind === 'wall' && s.covers?.length ? [`${agentName(s.agent)}’s wall across ${s.covers[0]!}`] : []),
+];
 
-const ORDINAL: Record<string, number> = { first: 0, second: 1 };
+/** The number a sentence should give for a row: per round, or per round with the agent if that may well stay at home. */
+const shownOf = (s: Expected) => (s.own && s.brought < SURE ? s.given : s.chance);
 
-/** What a "less" or "more" sentence says, and about which rows. */
-interface Clause {
-  dir: 'less' | 'more';
-  rows: number[];
-  agents: [name: string, percent: number][];
-  /** "habits fade" for all its rows, or "the second habit fades" */
-  fade: 'all' | number | null;
-  weeks: number | null;
-  lately: number[];
-  others: number[];
-}
-
-/** "Viper is 89% and Killjoy 91% likely to come, and the second habit fades" */
-function readWhy(text: string): Pick<Clause, 'agents' | 'fade' | 'weeks'> | null {
-  let rest = /^(Habits|That|The) /.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
-  const agents: [string, number][] = [];
-  const picks = /^(\S+) is (\d+)%((?: and \S+ \d+%)*) likely to come/.exec(rest);
-  if (picks) {
-    agents.push([picks[1]!, Number(picks[2])]);
-    for (const more of picks[3]!.matchAll(/ and (\S+) (\d+)%/g)) agents.push([more[1]!, Number(more[2])]);
-    rest = rest.slice(picks[0].length).replace(/^,? and /, '');
-  }
-  if (!rest) return agents.length ? { agents, fade: null, weeks: null } : null;
-  const fade = /^(?:habits fade|that tape is (\d+) weeks old|the (first|second) habit fades)$/.exec(rest);
-  if (!fade) return null;
-  return { agents, fade: fade[2] ? ORDINAL[fade[2]]! : 'all', weeks: fade[1] ? Number(fade[1]) : null };
-}
-
-/** The sentences after "On their tape it was …", as clauses. `n` is the number of rows they can be about. */
-function readReasons(text: string, n: number, faults: string[]): Clause[] {
-  const all = [...Array(n).keys()];
-  const out: Clause[] = [];
-  const clause = (dir: Clause['dir'], rows: number[], more: Partial<Clause> = {}) =>
-    out.push({ dir, rows, agents: [], fade: null, weeks: null, lately: [], others: [], ...more });
-  const which = (word: string) => [ORDINAL[word]!];
-  for (const sentence of text.split(/(?<=\.) (?=[A-Z])/).filter(Boolean)) {
-    let m: RegExpExecArray | null;
-    if ((m = /^But (.+), so expect less next match\.$/.exec(sentence))) {
-      const why = readWhy(m[1]!);
-      if (why) clause('less', all, why);
-      else faults.push(`a reason the audit cannot read: "${m[1]}"`);
-    } else if ((m = /^(.+), so expect less of the (first|second)\.$/.exec(sentence))) {
-      const why = readWhy(m[1]!);
-      if (why) clause('less', which(m[2]!), why);
-      else faults.push(`a reason the audit cannot read: "${m[1]}"`);
-    } else if ((m = /^Lately they have done (it|both) more, so expect more next match\.$/.exec(sentence))) {
-      if ((m[1] === 'both') !== (n === 2)) faults.push(`"${m[1]}" about ${n} rows`);
-      clause('more', all, { lately: all });
-    } else if (sentence === 'That is less than other teams do, so expect more next match.') clause('more', all, { others: all });
-    else if (
-      (m =
-        /^Lately they have done the (first|second) more, and other teams do the (first|second) more, so expect more next match\.$/.exec(
-          sentence,
-        ))
-    )
-      clause('more', all, { lately: which(m[1]!), others: which(m[2]!) });
-    else if ((m = /^Lately they have done the (first|second) more, so expect more next match\.$/.exec(sentence)))
-      clause('more', all, { lately: which(m[1]!) });
-    else if ((m = /^Other teams do the (first|second) more, so expect more next match\.$/.exec(sentence)))
-      clause('more', all, { others: which(m[1]!) });
-    else if (sentence === 'Expect more next match.') clause('more', all);
-    else if ((m = /^Lately they have done the (first|second) more\.$/.exec(sentence)))
-      clause('more', which(m[1]!), { lately: which(m[1]!) });
-    else if ((m = /^Other teams do the (first|second) more\.$/.exec(sentence)))
-      clause('more', which(m[1]!), { others: which(m[1]!) });
-    else if ((m = /^Expect more of the (first|second)\.$/.exec(sentence))) clause('more', which(m[1]!));
-    else faults.push(`a sentence the audit cannot read: "${sentence}"`);
-  }
-  return out;
-}
-
-/** Are the reasons true of the rows, and is every row that differs from its tape spoken of, with a reason where it is far? */
-function reasonFaults(clauses: Clause[], rows: Expected[], truths: Truth[], age: number): string[] {
+/** "Viper is 89% likely to come and habits fade, so plan on 71%, not 95%." Is that true of the row? */
+function planFaults(text: string, s: Expected, age: number | null): string[] {
   const faults: string[] = [];
-  for (const c of clauses) {
-    if (c.rows.some((r) => r >= rows.length)) {
-      faults.push('"the second" of one row');
-      continue;
-    }
-    for (const r of c.rows)
-      if (c.dir === 'less' ? !truths[r]!.down : !truths[r]!.up)
-        faults.push(`"expect ${c.dir}" beside a number that is not ${c.dir === 'less' ? 'below' : 'above'} its tape`);
-    if (c.dir === 'less') {
-      const named = new Set(c.agents.map(([name]) => name));
-      for (const [name, p] of c.agents) {
-        const mine = c.rows.filter((r) => agentName(rows[r]!.agent) === name);
-        if (!mine.length) faults.push(`"${name} is likely to come" about no row of the sentence`);
-        else if (!mine.some((r) => truths[r]!.picks))
-          faults.push(`"${name} is likely to come" where that does not pull a number down`);
-        else if (mine.some((r) => forecast(rows[r]!.brought) !== `${p}%`))
-          faults.push('"likely to come" differs from the list of agents');
-      }
-      for (const r of c.rows)
-        if (truths[r]!.picks && !named.has(agentName(rows[r]!.agent))) faults.push('an agent that may stay at home, left unsaid');
-      const fading = c.rows.filter((r) => truths[r]!.fades);
-      if (c.fade === 'all' && fading.length !== c.rows.length)
-        faults.push('"habits fade" where a forecast with the agent is not below the tape');
-      if (typeof c.fade === 'number' && (!c.rows.includes(c.fade) || !truths[c.fade]!.fades || fading.length !== 1))
-        faults.push('"the first/second habit fades" about the wrong one');
-      if (c.fade === null && fading.length) faults.push('a habit that fades, left unsaid');
-      if (c.weeks !== null && (c.weeks !== Math.round(age / 7) || age < OLD)) faults.push('the age of the tape is wrong');
-      for (const r of c.rows) {
-        const told = (truths[r]!.picks && named.has(agentName(rows[r]!.agent))) || c.fade === 'all' || c.fade === r;
-        if (!told) faults.push('a number below its tape without its reason');
-      }
-    } else {
-      for (const r of c.lately)
-        if (!truths[r]!.lately) faults.push('"lately they have done it more" where their newest match had no more');
-      for (const r of c.others) if (!truths[r]!.others) faults.push('"other teams do more" where they do not');
-      for (const r of c.rows)
-        if (!c.lately.includes(r) && !c.others.includes(r) && truths[r]!.gap >= FAR)
-          faults.push('far above its tape without a reason');
-    }
+  const [tape, shown] = [onTape(s.own!), shownOf(s)];
+  const gap = shown - tape;
+  if (text === 'Expect about as much next match.')
+    return Math.abs(gap) > CLEAR ? ['"about as much" beside a number that differs'] : [];
+  const m = /^(?:(.+), so plan on|Plan on) (\d+%), not (\d+%)\.$/.exec(text);
+  if (!m) return [`a sentence the audit cannot read: "${text}"`];
+  const why = m[1] ?? '';
+  if (m[2] !== forecast(shown)) faults.push('the number to plan on differs from the row');
+  if (m[3] !== percent(tape)) faults.push('the number on tape differs from the row');
+  if (Math.abs(gap) <= CLEAR) faults.push('another number to plan on where the tape says the same');
+  const come = /(\S+) is (\d+%) likely to come/.exec(why);
+  const weeks = /that tape is (\d+) weeks old/i.exec(why);
+  const fades = /habits fade/i.test(why) || Boolean(weeks);
+  const lately = why === 'Lately they have done it more';
+  const others = why === 'Other teams do it more';
+  if (gap < 0) {
+    if (lately || others) faults.push('a reason for more beside a number that is less');
+    const picks = s.given - shown > PART;
+    if (picks !== Boolean(come))
+      faults.push(picks ? 'an agent that may stay at home, left unsaid' : '"likely to come" where that takes nothing off');
+    if (come && (come[1] !== agentName(s.agent) || come[2] !== forecast(s.brought)))
+      faults.push('"likely to come" differs from the list of agents');
+    if (tape - s.given > PART !== fades)
+      faults.push(fades ? '"habits fade" where nothing fades' : 'a habit that fades, left unsaid');
+    if (weeks && (age === null || age < OLD || Number(weeks[1]) !== Math.round(age / 7)))
+      faults.push('the age of the tape is wrong');
+    if (!come && !fades) faults.push('a number below the tape without its reason');
+  } else {
+    if (come || fades) faults.push('a reason for less beside a number that is more');
+    const more = s.lately != null && s.lately > tape + PART;
+    if (lately !== more)
+      faults.push(more ? 'their newest match shows more, left unsaid' : '"lately" where their newest match had no more');
+    if (others && s.normal <= tape + PART) faults.push('"other teams do it more" where they do not');
+    if (!lately && !others && (s.normal > tape + PART || gap >= FAR)) faults.push('a number above the tape without its reason');
   }
-  truths.forEach((t, r) => {
-    const spoken = clauses.filter((c) => c.rows.includes(r)).length;
-    if ((t.down || t.up) && spoken !== 1)
-      faults.push(spoken ? 'a number spoken of twice' : `a number ${t.down ? 'below' : 'above'} its tape without a word`);
-  });
   return faults;
 }
 
@@ -202,9 +110,11 @@ export function headlineFaults(
   age = 0,
 ): string[] {
   const faults: string[] = [];
-  const twoNumbers = /^If they bring (\S+) \((\d+)% likely\), expect (.+)\.$/.exec(text);
-  const oneNumber = /^Expect (.+)\.$/.exec(text);
-  if (!twoNumbers && !oneNumber) {
+  const m =
+    /^(?:If they bring (\S+), expect|Expect) (.+?) (in (?:\d of 10 rounds|half of the rounds|nearly every round|hardly any round))\.$/.exec(
+      text,
+    );
+  if (!m) {
     if (/^No tape of/.test(text)) return setups.some((s) => s.own) ? ['missing tape despite observed setups'] : [];
     if (setups.some((s) => (s.own || s.brought === 1) && s.chance >= 0.25 && !/spawn/i.test(s.zone)))
       faults.push('a likely setup was overlooked');
@@ -220,125 +130,127 @@ export function headlineFaults(
     } else faults.push('an unknown kind of headline');
     return faults;
   }
-  // a forecast, never a count: "On their tape it was 100%" is a share of rounds that happened
-  const allRounds = /Not knowing their picks, that is .+ of all rounds\./.exec(detail)?.[0] ?? '';
-  if (/\b100%/.test(text + allRounds)) faults.push('a forecast of 100%');
+  // two walls may cross the same place: then the sentence has to be true of one of them
+  const rows = setups.filter((s) => namesOf(s).includes(m[2]!));
+  if (!rows.length) return [`"${m[2]}" names no row`];
+  const all = rows.map((row) => [...faults, ...rowFaults(row)]);
+  return all.sort((x, y) => x.length - y.length)[0]!;
 
-  // "X in 71% of rounds and Y in 60%": find the row of each, by the name the page gives it
-  const named: { row: Expected; words: string }[] = [];
-  for (const part of (twoNumbers?.[3] ?? oneNumber![1]!).split(/ and (?=an? |[A-Z][^ ]*’s |the )/)) {
-    const hit = /^(.+) in (nearly every round|\d+%)(?: of rounds)?$/.exec(part);
-    const rows = hit ? setups.filter((s) => phrase(s) === hit[1]) : [];
-    if (!hit || rows.length !== 1) faults.push(`"${part}" names ${rows.length} rows`);
-    else named.push({ row: rows[0]!, words: hit[2]! });
+  function rowFaults(row: Expected): string[] {
+    const wrong: string[] = [];
+    if (!rounded(m![3]!, shownOf(row))) wrong.push('the rounds in ten differ from the row');
+    if (row.chance < 0.25) wrong.push('a headline about something unlikely');
+    if (!row.own) {
+      const other = `${agentName(row.agent)} is not on their tape here, so this is what other teams do with that agent: ${percent(row.normal)} of rounds.`;
+      if (detail !== other) wrong.push('the words about an agent that is not on tape differ from the row');
+      if (known.has(row.agent)) wrong.push('"not on their tape" about an agent that is');
+      if (!asked) wrong.push('"not on their tape" although nobody asked');
+      return wrong;
+    }
+    const open = row.brought < SURE;
+    if (Boolean(m![1]) !== open)
+      wrong.push(
+        open ? 'one number for an agent that may well stay at home' : '"If they bring" an agent that is nearly sure to come',
+      );
+    if (m![1] && m![1] !== agentName(row.agent)) wrong.push('a setup of another agent after "If they bring"');
+    const read =
+      /^(?:(\S+) is (\d+%) likely to come\. )?On their tape it came in (\d+) of (\d+) rounds? with (\S+?)(, all in one match)?\. Other teams: (\d+%)\. (.+)$/.exec(
+        detail,
+      );
+    if (!read) return [...wrong, `a detail the audit cannot read: "${detail}"`];
+    if (Boolean(read[1]) !== open || (open && (read[1] !== agentName(row.agent) || read[2] !== percent(row.brought))))
+      wrong.push('"likely to come" differs from the list of agents');
+    if (Number(read[3]) !== row.own.hits || Number(read[4]) !== row.own.rounds || read[5] !== agentName(row.agent))
+      wrong.push('the rounds on tape differ from the row');
+    if (Boolean(read[6]) !== (row.own.of === 1)) wrong.push('"all in one match" is not said, or wrong');
+    if (read[7] !== percent(row.normal)) wrong.push('other teams as quoted differ from the row');
+    return [...wrong, ...planFaults(read[8]!, row, age)];
   }
-  const shown = (row: Expected) => (twoNumbers ? row.given : row.chance);
-  for (const { row, words } of named) {
-    if (!said(words, shown(row)))
-      faults.push(twoNumbers ? 'the number is not the one for rounds with the agent' : 'the number differs from its row');
-    if (twoNumbers) {
-      if (agentName(row.agent) !== twoNumbers[1]) faults.push('a setup of another agent after "If they bring"');
-      if (percent(row.brought) !== `${twoNumbers[2]}%`) faults.push('"likely" differs from the list of agents');
-      if (row.brought >= 0.8) faults.push('two numbers for an agent that is nearly sure to come');
-    } else if (row.own && row.brought < 0.8) faults.push('one number for an agent that may well stay at home');
-  }
-  if (twoNumbers) {
-    const overall = /Not knowing their picks, that is (.+) of all rounds\./.exec(detail);
-    if (numbers(overall?.[1] ?? '').join() !== named.map(({ row }) => Number(forecast(row.chance).slice(0, -1))).join())
-      faults.push('the number for all rounds differs from the rows');
-  }
-  const taped = named.map(({ row }) => row).filter((row) => row.own);
-  const truths = taped.map((row) => truth(row, shown(row)));
-
-  const absent = /^(\S+) is not on their tape here, so the (.+?) is what other teams do with it\.(.*)$/.exec(detail);
-  if (absent) {
-    const row = named[0]?.row;
-    if (!row || agentName(row.agent) !== absent[1] || row.own || known.has(row.agent))
-      faults.push('"not on their tape" about an agent that is');
-    if (row && absent[2] !== (row.kind === 'wall' ? 'wall' : row.label)) faults.push('the surprise setup differs from its row');
-    if (!asked) faults.push('"not on their tape" although nobody asked');
-    const theirs = /^ On their tape the (.+?) was (\d+)% with (\S+)\.(.*)$/.exec(absent[3]!);
-    if (theirs && taped.length === 1) {
-      if (theirs[3] !== agentName(taped[0]!.agent) || theirs[1] !== (taped[0]!.kind === 'wall' ? 'wall' : taped[0]!.label))
-        faults.push('the taped setup or agent differs from its row');
-      if (Number(theirs[2]) !== Math.round(onTape(taped[0]!.own!) * 100)) faults.push('the tape as quoted differs from the row');
-      faults.push(...reasonFaults(readReasons(theirs[4]!.trim(), 1, faults), taped, truths, age));
-    } else if (absent[3] || taped.length) faults.push('the rest of a "not on their tape" headline cannot be read');
-    return faults;
-  }
-
-  // their tape and the other teams, as quoted: "On their tape it was 95% and 80% with Viper (other teams: 37% and 27%)."
-  const quoted = /^On their tape it was (.+?\))\.(.*)$/.exec(detail);
-  if (!quoted) return [...faults, 'no "On their tape it was"'];
-  const agents = [...quoted[1]!.matchAll(/with (\S+) \(/g)].map((hit) => hit[1]);
-  if (agents.join() !== [...new Set(taped.map((row) => agentName(row.agent)))].join())
-    faults.push('the agents on tape differ from the rows');
-  const others = [...quoted[1]!.matchAll(/\(([^)]*)\)/g)].flatMap((hit) => numbers(hit[1]!));
-  if (numbers(quoted[1]!.replaceAll(/\(.*?\)/g, '')).join() !== taped.map((row) => Math.round(onTape(row.own!) * 100)).join())
-    faults.push('the tape as quoted differs from the rows');
-  if (others.join() !== taped.map((row) => Math.round(row.normal * 100)).join())
-    faults.push('other teams as quoted differ from the rows');
-  const reasons = quoted[2]!.replace(/ Not knowing their picks, that is .+ of all rounds\.$/, '').trim();
-  faults.push(...reasonFaults(readReasons(reasons, taped.length, faults), taped, truths, age));
-  return faults;
 }
 
 /** What is wrong with one line of the weather report about a setup. */
 export function spokenFaults(text: string, s: Expected, first: boolean): string[] {
   const faults: string[] = [];
   const agent = agentName(s.agent);
-  const open = s.own && s.brought < 0.8;
-  if (/\b100%/.test(text.replace(/on tape it was 100%/, ''))) faults.push('a forecast of 100%');
+  const open = Boolean(s.own) && s.brought < SURE;
+  const when = '(in (?:\\d of 10 rounds|half of the rounds|nearly every round|hardly any round))';
   if (!first) {
-    const m = /^(.+), (\d+%)( if they bring (\S+))?\.$/.exec(text);
+    const m = new RegExp(`^(.+) ${when}( if they bring (\\S+))?\\.$`).exec(text);
     if (!m) return ['a spoken line the audit cannot read'];
-    if (m[1] !== capital(phrase(s))) faults.push('a spoken setup differs from its row');
+    if (!namesOf(s).map(capital).includes(m[1]!)) faults.push('a spoken setup differs from its row');
     if (m[4] && m[4] !== agent) faults.push('the spoken agent differs from its row');
-    if (m[2] !== forecast(open ? s.given : s.chance)) faults.push('a spoken number differs from its row');
-    if (Boolean(m[3]) !== Boolean(open)) faults.push('"if they bring" where it does not belong');
+    if (!rounded(m[2]!, shownOf(s))) faults.push('a spoken number differs from its row');
+    if (Boolean(m[3]) !== open) faults.push('"if they bring" where it does not belong');
     return faults;
   }
-  const m =
-    /^(?:If they bring (\S+), which is (\d+)% likely, expect|Expect) (.+?) in (nearly every round|\d+%)(?: of rounds)?\. (.+)$/.exec(
-      text,
-    );
+  const m = new RegExp(`^(?:If they bring (\\S+), which is (\\d+%) likely, expect|Expect) (.+?) ${when}\\. (.+)$`).exec(text);
   if (!m) return ['a spoken line the audit cannot read'];
-  if (m[3] !== phrase(s)) faults.push('a spoken setup differs from its row');
-  if (m[1] && m[1] !== agent) faults.push('the spoken agent differs from its row');
-  const shown = m[1] ? s.given : s.chance;
-  if (Boolean(m[1]) !== Boolean(open)) faults.push('two spoken numbers where one belongs, or one where two do');
-  if (m[2] && m[2] !== String(Math.round(s.brought * 100))) faults.push('"likely" in a spoken line differs from the list');
-  if (!said(m[4]!, shown)) faults.push('a spoken number differs from its row');
-  const aside = m[5]!;
+  if (!namesOf(s).includes(m[3]!)) faults.push('a spoken setup differs from its row');
+  if (Boolean(m[1]) !== open) faults.push('two spoken numbers where one belongs, or one where two do');
+  if (m[1] && (m[1] !== agent || m[2] !== percent(s.brought))) faults.push('"likely" in a spoken line differs from the list');
+  if (!rounded(m[4]!, shownOf(s))) faults.push('a spoken number differs from its row');
   if (!s.own) {
-    if (aside !== `That is what other teams do with ${agent} here.`)
+    if (m[5] !== `That is what other teams do with ${agent} here.`)
       faults.push('a spoken reason for a setup that is not on tape');
     return faults;
   }
-  const t = truth(s, shown);
-  if (aside === 'About as often as on their tape.') {
-    if (t.down || t.up) faults.push('"about as often" beside a number that differs');
-    return faults;
+  return [...faults, ...planFaults(m[5]!, s, null)];
+}
+
+/**
+ * Is the call the easiest way in, is it described as it is, and does the switch hold? Everything is worked out again from
+ * contact and setups: 30 points for a likely setup on the way, 10 for one around the site, each times its chance.
+ */
+export function callFaults(ground: Ground, ways: Way[], setups: Expected[]): string[] {
+  const faults: string[] = [];
+  const names = ground.meta.sites.map((s) => s.site);
+  const cost = (w: Way, s: Expected | null, there: number) =>
+    w.walk.chance +
+    w.crossed.reduce((sum, x) => sum + 0.3 * (x === s ? there : x.chance), 0) +
+    w.waiting.reduce((sum, x) => sum + 0.1 * (x === s ? there : x.chance), 0);
+  const lowest = (costs: number[]) => costs.indexOf(Math.min(...costs));
+  const best = easiest(ways);
+  if (best !== lowest(ways.map((w) => cost(w, null, 0)))) faults.push('the call is not the easiest way in');
+  const turn = pivot(ways, setups);
+  if (turn) {
+    const now = ways.map((w) => cost(w, turn.setup, turn.when === 'there' ? 1 : 0));
+    if (turn.site === best || turn.site !== lowest(now)) faults.push('the switch does not lead to the easiest way in');
+    if (now[best]! - now[turn.site]! < 0.03) faults.push('a switch for less than three points');
+    if (turn.setup.chance < 0.25) faults.push('a switch on something unlikely');
+  } else {
+    // no switch: then no single likely setup may change the call by three points or more
+    for (const s of setups.filter((x) => x.chance >= 0.25))
+      for (const there of [0, 1]) {
+        const now = ways.map((w) => cost(w, s, there));
+        if (now[best]! - Math.min(...now) >= 0.03) faults.push(`"no single setup changes that" although ${phrase(s)} does`);
+      }
   }
-  const was = /^With (\S+) on tape it was (\d+)%(?:, but (.+))?\.$/.exec(aside);
-  if (!was) return [...faults, 'a spoken reason the audit cannot read'];
-  if (was[1] !== agent) faults.push('the agent on the spoken tape differs from its row');
-  if (Number(was[2]) !== Math.round(onTape(s.own) * 100)) faults.push('the spoken tape differs from the row');
-  const why = was[3] ?? '';
-  if (t.down) {
-    const picks = why.includes(`${agent} is ${forecast(s.brought)} likely to come`);
-    const fades = /habits fade/.test(why);
-    if (picks !== t.picks)
-      faults.push(
-        picks ? 'a spoken "likely to come" that pulls nothing down' : 'a spoken agent that may stay at home, left unsaid',
+  for (const [i, gone] of [
+    [best, undefined],
+    ...(turn ? [[turn.site, turn.when === 'missing' ? turn.setup : undefined]] : []),
+  ] as [number, Expected | undefined][]) {
+    const way = ways[i]!;
+    const { go, when } = call(ground, way, names[i]!, gone);
+    const m = /^Go (\S+?)(?: through (.+?))?\.$/.exec(go);
+    if (!m || m[1] !== names[i]) faults.push(`a call the audit cannot read: "${go}"`);
+    const passed = new Set(Array.from(way.walk.path, (spot) => ground.zoneName(spot)));
+    for (const place of m?.[2]?.split(' and ') ?? [])
+      if (!passed.has(place)) faults.push(`"through ${place}", where the way does not lead`);
+    const said =
+      /^(?:Leave at (\d:\d\d), on|Right away, on) site at (\d:\d\d)\. (?:On the way: (.+), (\d+%)|Nothing likely stands in the way)\. (\d+)% contact(?:, (\d+)% on the usual ways)?\.$/.exec(
+        when,
       );
-    if (fades !== t.fades)
-      faults.push(fades ? 'a spoken "habits fade" where nothing fades' : 'a spoken habit that fades, left unsaid');
-  } else if (t.up) {
-    if (why === 'lately they do it more' ? !t.lately : why === 'other teams do it more' ? !t.others : why !== '')
-      faults.push('a spoken reason above the tape that does not hold');
-    if (!why && t.gap >= FAR) faults.push('a spoken number far above its tape without a reason');
-  } else faults.push('a spoken reason beside a number that is as on tape');
+    if (!said) {
+      faults.push(`a call the audit cannot read: "${when}"`);
+      continue;
+    }
+    if (said[2] !== clock(way.walk.arrive)) faults.push('another arrival than on the map');
+    const met = way.crossed.filter((s) => s !== gone);
+    if (Boolean(said[3]) !== met.length > 0) faults.push('"nothing likely stands in the way" is not what the map shows');
+    if (said[3] && !met.some((s) => phrase(s) === said[3] && forecast(s.chance) === said[4]))
+      faults.push('what stands in the way differs from the list');
+    if (Number(said[5]) !== Math.round(way.walk.chance * 100)) faults.push('the contact of the call differs from the button');
+  }
   return faults;
 }
 
@@ -450,6 +362,7 @@ export interface Audit {
   headlines: number;
   spoken: number;
   verdicts: number;
+  calls: number;
   /** what does not hold, with the page and the sentence */
   complaints: string[];
   /** every headline and verdict, for reading */
@@ -468,7 +381,7 @@ function arrivals(walks: Walk[][]): number[] {
 export function audit(folder: string, sizes = [1, 2, 3, 4, 5], every = true): Audit {
   const from = new URL(`../../public/${folder}/`, import.meta.url);
   const index = JSON.parse(readFileSync(new URL('index.json', from)).toString()) as Index;
-  const out: Audit = { pages: 0, headlines: 0, spoken: 0, verdicts: 0, complaints: [], sentences: [] };
+  const out: Audit = { pages: 0, headlines: 0, spoken: 0, verdicts: 0, calls: 0, complaints: [], sentences: [] };
   for (const map of index.maps) {
     const ground = new Ground(open<MapMeta>(from, `maps/${map.id}.hw`));
     const planner = new Planner(ground);
@@ -535,6 +448,11 @@ export function audit(folder: string, sizes = [1, 2, 3, 4, 5], every = true): Au
                 const waiting = guarding(setups, site.site).filter((s) => !met.includes(s));
                 return { walk, usual: null, crossed: met, waiting, effort: effort(walk, met, waiting) };
               });
+              out.calls++;
+              for (const fault of callFaults(ground, ways, setups))
+                out.complaints.push(
+                  `${fault} | ${team.name} ${map.id}, ${size} together, ahead ${question.ahead} ${question.picks[0] ?? ''}, arriving ${second || 'as usual'}`,
+                );
               const said = verdict(names, ways);
               const buttons = names
                 .map(
