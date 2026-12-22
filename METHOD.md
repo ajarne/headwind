@@ -77,7 +77,7 @@ percent of the time attackers spend before the first fight, and the app prints n
 those from 20% up, can be 20%<!--=contact.worstMap--> off.
 
 **What it is not.** It says nothing about who wins the fight. Where contact is rarest, attackers get the first kill in
-46%<!--=contact.duels.0.won--> of equal full buys, in the roughest places in 43%<!--=contact.duels.3.won-->.
+47%<!--=contact.duels.0.won--> of equal full buys, in the roughest places in 43%<!--=contact.duels.3.won-->.
 
 And it is the same against every opponent. We looked for teams that fight in particular places: what their own tape adds to the map
 is too small to see in the next match.
@@ -130,7 +130,7 @@ For every habit and every match on the calendar we wrote down what was on tape t
 | Trademark | 70%<!--=habits.any.byAbility.trademark.survives--> | An Operator in hand | 45%<!--=habits.operator.survival.survives--> |
 | Nanoswarm | 62%<!--=habits.any.byAbility.nanoswarm.survives--> | Early positions | 33%<!--=habits.early.survival.survives--> |
 | Agents they bring | 60%<!--=habits.agent.survival.survives--> | A favourite site | 22%<!--=habits.site.survival.survives--> |
-| Alarmbot | 57%<!--=habits.any.byAbility.alarmbot.survives--> | Shots within 15 s | 17%<!--=habits.tempo.survival.survives--> |
+| Alarmbot | 57%<!--=habits.any.byAbility.alarmbot.survives--> | Shots within 15 s | 18%<!--=habits.tempo.survival.survives--> |
 | Recon Bolt | 55%<!--=habits.any.byAbility.recon-bolt.survives--> | The Operator's post | 9%<!--=habits.post.survival.survives--> |
 
 Tape goes stale, too. A week after a team's last match on a map 75%<!--=habits.any.byAge.0.survives--> of a setup habit is left, after one
@@ -155,7 +155,7 @@ average over all cases. Where the player has been seen with another team since, 
 numbers, and it warns when two or more of their last five have moved on.
 
 **Before the picks are known** the app shows P(agent) times P(setup if they bring the agent). On
-16,476<!--=habits.any.product.n:,.0f--> forecasts in 765<!--=habits.any.product.matches:,.0f--> later matches:
+16,477<!--=habits.any.product.n:,.0f--> forecasts in 765<!--=habits.any.product.matches:,.0f--> later matches:
 
 | said | 8%<!--=habits.any.product.forecast.1.said--> | 17%<!--=habits.any.product.forecast.3.said--> | 25%<!--=habits.any.product.forecast.4.said--> | 35%<!--=habits.any.product.forecast.5.said--> | 44%<!--=habits.any.product.forecast.6.said--> | 55%<!--=habits.any.product.forecast.7.said--> | 65%<!--=habits.any.product.forecast.8.said--> | 75%<!--=habits.any.product.forecast.9.said--> | 88%<!--=habits.any.product.forecast.10.said--> |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -290,19 +290,19 @@ really took to the same sites add up to 47%<!--=summary.routes.usual-->. For fiv
   48%<!--=summary.routes.five.kept--> for five. This test leans towards the pessimistic side, because thin later data is pulled towards
   the average of each zone.
 * **People.** Attackers in later matches who came by a planned walk at the planned time should have been found
-  3,636<!--=passersBy.expected:,.0f--> times. They were found 3,736<!--=passersBy.found:,.0f--> times. By group size the test is less
-  exact: two together were found 904<!--=passersBy.bySize.1.found:,.0f--> times instead of
-  830<!--=passersBy.bySize.1.expected:,.0f-->, four together 799<!--=passersBy.bySize.3.found:,.0f--> times instead of
-  881<!--=passersBy.bySize.3.expected:,.0f-->. Both are within what chance alone can do, if only just.
+  3,706<!--=passersBy.expected:,.0f--> times. They were found 3,769<!--=passersBy.found:,.0f--> times. By group size the test is less
+  exact: two together were found 905<!--=passersBy.bySize.1.found:,.0f--> times instead of
+  841<!--=passersBy.bySize.1.expected:,.0f-->, four together 819<!--=passersBy.bySize.3.found:,.0f--> times instead of
+  902<!--=passersBy.bySize.3.expected:,.0f-->. Both are within what chance alone can do, if only just.
 
 On Lotus some ways lead through doors that turn when somebody opens them, and everybody hears it. The directions say "loud" there. The
 risk gets no extra charge, because the rounds we learned from are rounds in which people opened them. In later matches
-944<!--=doors.a.attackers:,.0f--> attackers stepped into A Door in 435<!--=doors.a.rounds:.0f--> rounds, and the first fight found
-336<!--=doors.a.found:,.0f--> of them on the rest of their way. Counted as the storm map counts, in half-seconds spent within five
-seconds of being found, that is 2,874<!--=doors.a.happened:,.0f--> where the map expected 2,857<!--=doors.a.said:,.0f-->. For C Door it
-is 2,303<!--=doors.c.happened:,.0f--> against 2,463<!--=doors.c.said:,.0f-->. Right behind A Door, in A Tree alone, it is
-586<!--=doors.aTree.happened:,.0f--> against 457<!--=doors.aTree.said:,.0f-->: possibly more than the map says, but drawing the matches
-again gives anything from 0.93<!--=doors.aTree.range.0:.2f--> to 1.71<!--=doors.aTree.range.1:.2f--> times, so the data cannot tell.
+975<!--=doors.a.attackers:,.0f--> attackers stepped into A Door in 446<!--=doors.a.rounds:.0f--> rounds, and the first fight found
+352<!--=doors.a.found:,.0f--> of them on the rest of their way. Counted as the storm map counts, in half-seconds spent within five
+seconds of being found, that is 3,009<!--=doors.a.happened:,.0f--> where the map expected 2,892<!--=doors.a.said:,.0f-->. For C Door it
+is 2,337<!--=doors.c.happened:,.0f--> against 2,522<!--=doors.c.said:,.0f-->. Right behind A Door, in A Tree alone, it is
+611<!--=doors.aTree.happened:,.0f--> against 459<!--=doors.aTree.said:,.0f-->: possibly more than the map says, but drawing the matches
+again gives anything from 0.96<!--=doors.aTree.range.0:.2f--> to 1.75<!--=doors.aTree.range.1:.2f--> times, so the data cannot tell.
 
 Copying the calmest walk anybody took on the earlier tape does even a little better (27%<!--=summary.routes.copied-->). What the planner
 adds is an answer for every arrival time, and a way around this opponent's setups.
@@ -322,7 +322,7 @@ The feed also says whom a wire hurt. In rounds in which every wire of that Cyphe
 anyway: they guard a site while its defender looks elsewhere.
 
 The catch rate belongs to the map. Over 59<!--=wires.lines:.0f--> lines the later rate was 1.2<!--=wires.gap:.1pt--> points off the
-earlier one on average, at worst 4.4<!--=wires.worstGap:.1pt-->. A team's own rate says nothing beyond that, so the app mixes it with
+earlier one on average, at worst 4.7<!--=wires.worstGap:.1pt-->. A team's own rate says nothing beyond that, so the app mixes it with
 160 rounds of everybody else.
 
 ## 8. How the checks work
@@ -337,21 +337,21 @@ earlier one on average, at worst 4.4<!--=wires.worstGap:.1pt-->. A team's own ra
   refitted on earlier matches for the test in section 2. A floor plan is not a forecast, but it is not blind either.
 * **Intervals** come from drawing whole matches again and again, because what happens in one match stands or falls together.
 * **Another league.** All 309 series of 2026 in the data are Game Changers. So we also learned from everything before June 2025 and
-  scored the matches of VCT Americas and Masters Toronto in that summer. Setups: 2,666<!--=otherLeague.setups.n:,.0f--> forecasts in
-  130<!--=otherLeague.setups.matches:.0f--> matches, off by 13.6<!--=otherLeague.setups.miss.forecast:.1pt--> points in a single match, the tape by
+  scored the matches of VCT Americas and Masters Toronto in that summer. Setups: 2,665<!--=otherLeague.setups.n:,.0f--> forecasts in
+  130<!--=otherLeague.setups.matches:.0f--> matches, off by 13.7<!--=otherLeague.setups.miss.forecast:.1pt--> points in a single match, the tape by
   16.5<!--=otherLeague.setups.miss.sheet:.1pt-->. But Headwind was too low there. Setups came 10%<!--=otherLeague.setups.more--> more often
   than it said, in 11<!--=otherLeague.setups.low:.0f--> of 11<!--=otherLeague.setups.classes:.0f--> classes: those given
   44%<!--=otherLeague.setups.forecast.6.said--> came in 46%<!--=otherLeague.setups.forecast.6.happened-->, those given
   75%<!--=otherLeague.setups.forecast.9.said--> in 86%<!--=otherLeague.setups.forecast.9.happened-->, those given
   91%<!--=otherLeague.setups.forecast.10.said--> in 96%<!--=otherLeague.setups.forecast.10.happened-->. And in the
   41<!--=otherLeague.masters.matches:.0f--> matches of Masters Toronto alone, 629<!--=otherLeague.masters.n:,.0f--> forecasts, Headwind was off
-  by 15.3<!--=otherLeague.masters.miss.forecast:.1pt--> points and the plain tape by 14.7<!--=otherLeague.masters.miss.sheet:.1pt-->: no
+  by 15.4<!--=otherLeague.masters.miss.forecast:.1pt--> points and the plain tape by 14.8<!--=otherLeague.masters.miss.sheet:.1pt-->: no
   better. A tournament of two weeks leaves little to forecast. The tape was 4<!--=otherLeague.masters.age:.0f--> days old at the median,
   against 32<!--=habits.any.product.age:.0f--> in the main test, and the agent came in 97%<!--=otherLeague.masters.came--> of the cases,
   against 61%<!--=habits.any.product.came-->. Nothing had time to fade, and Headwind, which has learned that habits fade, was too
-  careful. First fights: 49,944<!--=otherLeague.contact.said:,.0f--> expected,
-  46,511<!--=otherLeague.contact.happened:,.0f--> counted (in player half-seconds). Attackers on planned walks:
-  781<!--=otherLeague.routes.said:,.0f--> expected to be found, 804<!--=otherLeague.routes.happened:,.0f--> were.
+  careful. First fights: 50,299<!--=otherLeague.contact.said:,.0f--> expected,
+  47,080<!--=otherLeague.contact.happened:,.0f--> counted (in player half-seconds). Attackers on planned walks:
+  794<!--=otherLeague.routes.said:,.0f--> expected to be found, 809<!--=otherLeague.routes.happened:,.0f--> were.
 * **A league with known truth.** `practice.py` invents six teams on an invented map, with setups they repeat exactly as often as we say.
   A test runs the whole pipeline on it and fails if the forecasts miss the truth.
 

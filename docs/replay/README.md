@@ -6,7 +6,7 @@ What if the map itself learned from future games? The usual record uses one set 
 
 | Before picks on defense | Raw tape | Headwind | Difference, with 95% interval |
 | --- | ---: | ---: | ---: |
-| Mean absolute error in percentage points | 16.85 | 11.68 | −5.17 [−5.70, −4.64] |
+| Mean absolute error in percentage points | 16.85 | 11.69 | −5.17 [−5.70, −4.64] |
 | Mean negative log likelihood per claim-round | 0.4296 | 0.3658 | −0.0639 [−0.0749, −0.0525] |
 
 The evaluation includes **9,243 forecasts in 198 series over 56 playing dates**. Each forecast counts once for absolute error and once per eligible round for log loss. Several claims can describe the same physical round. Both estimates use the same test observations. The interval resamples entire series in pairs 10,000 times, with the fitted model held fixed. Repeated teams across series can still be correlated.

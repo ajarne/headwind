@@ -5,7 +5,7 @@
 **At 40%, call B. At 41%, call A.** How sure do you have to be that Cypher will put the wire back?
 
 Headwind helps VALORANT coaches forecast an opponent’s habits and rehearse a second plan. Across
-16,476<!--=habits.any.product.n:,.0f--> defensive setup forecasts tested on later matches, the average error fell from
+16,477<!--=habits.any.product.n:,.0f--> defensive setup forecasts tested on later matches, the average error fell from
 18<!--=habits.any.product.miss.sheet:.0pt--> percentage points using raw tape to
 12<!--=habits.any.product.miss.forecast:.0pt--> using Headwind. A [stricter replay](docs/replay/README.md) froze the map from early matches. On 9,243 forecasts in 198 later series, error fell from 16.85 to 11.68 points. Both evaluations use the same archive.
 
@@ -120,14 +120,14 @@ the forecast page also reconstructs the last match with its actual agent picks. 
 
 For defensive setups before picks, Headwind's average miss was **12<!--=habits.any.product.miss.forecast:.0pt--> percentage points**,
 compared with **18<!--=habits.any.product.miss.sheet:.0pt-->** for the raw tape. The test covered
-16,476<!--=habits.any.product.n:,.0f--> forecasts of 5,878<!--=habits.any.product.habits:,.0f--> habits in
+16,477<!--=habits.any.product.n:,.0f--> forecasts of 5,879<!--=habits.any.product.habits:,.0f--> habits in
 765<!--=habits.any.product.matches:,.0f--> later matches. The [aggregate record](web/public/record.json) supplies these figures.
 
 | What a coach can check | Result on later matches |
 | --- | --- |
 | Do frequent setups come back? | Where tape said 90%<!--=habits.any.product.sheet.10.said-->, setups returned in 72%<!--=habits.any.product.sheet.10.happened--> of rounds. Where Headwind said 88%<!--=habits.any.product.forecast.10.said-->, they returned in 91%<!--=habits.any.product.forecast.10.happened-->. |
-| What does their attack open with? | Over 13,625<!--=habits.any.attack.n:,.0f--> forecasts in 772<!--=habits.any.attack.matches:,.0f--> later matches, the tape missed by 17<!--=habits.any.attack.miss.sheet:.0pt--> points and Headwind by 11<!--=habits.any.attack.miss.forecast:.0pt-->. |
-| Where does first contact happen? | In 12,493<!--=summary.contact.rounds:,.0f--> later rounds, the model ranked a moment leading to contact above one without contact 71%<!--=summary.contact.auc--> of the time. A kill heatmap scored 67%<!--=summary.contact.aucKills-->. |
+| What does their attack open with? | Over 13,624<!--=habits.any.attack.n:,.0f--> forecasts in 772<!--=habits.any.attack.matches:,.0f--> later matches, the tape missed by 17<!--=habits.any.attack.miss.sheet:.0pt--> points and Headwind by 11<!--=habits.any.attack.miss.forecast:.0pt-->. |
+| Where does first contact happen? | In 12,591<!--=summary.contact.rounds:,.0f--> later rounds, the model ranked a moment leading to contact above one without contact 71%<!--=summary.contact.auc--> of the time. A kill heatmap scored 67%<!--=summary.contact.aucKills-->. |
 | Are the planned routes quieter? | Across 26<!--=summary.routes.sites:.0f--> sites, estimated contact was 47%<!--=summary.routes.usual--> on usual routes and 26%<!--=summary.routes.promised--> on planned ones. Rescoring the plans on later match data gave 29%<!--=summary.routes.kept-->. |
 | Does the reconstructed map preserve sight lines? | 97.4%<!--=summary.sight.open:.1%--> of 251,104<!--=summary.sight.hits:,.0f--> later hits followed a line classified as open. |
 | How often does a suggested wire catch an attack before the first shot? | The best suggested line per map caught 16%<!--=wires.best--> of attacks, compared with about 6%<!--=wires.real--> for estimated real placements. |
