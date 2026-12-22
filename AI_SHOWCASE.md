@@ -39,7 +39,7 @@ League of Legends, which uses the same receipts. [One command](jetbrains/build.p
 ## The plugin we threw away
 
 It was our second one. The first, *Call Check*, opened a practice card in WebStorm, recalculated the route and flagged a call that no longer fitted its assumptions. It worked. WebStorm
-2026.3.2 found all 20 planted faults and cleared all nine controls ([reports](https://github.com/ajarne/headwind/tree/af4f9a751125fc79a19fd93390e4a016a596c65a/jetbrains/evidence)). Then we asked who would use it. A coach does not edit JSON in an IDE.
+2026.3.2 found all 20 planted faults and cleared all nine controls ([step through it](https://ajarne.github.io/headwind/webstorm.html), [reports](https://github.com/ajarne/headwind/tree/af4f9a751125fc79a19fd93390e4a016a596c65a/jetbrains/evidence)). Then we asked who would use it. A coach does not edit JSON in an IDE.
 
 What a coach needs from that idea is one sentence, and it is on the first screen now: *No wall? Go A through A Lobby and A Sewer.* [The calculation](web/src/engine/decide.ts) takes every likely setup once
 as certain and once as missing and says which one would change the call. What we kept from the plugin is the way to test one: plant mistakes, and demand exactly those.
