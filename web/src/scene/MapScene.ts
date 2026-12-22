@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import type { Ground } from '../engine/ground';
 import type { Wire } from '../engine/wires';
+import { Curtains } from './curtains';
 import { framed } from './framing';
 import { OURS, THEIRS } from './palette';
 import { smoothed } from './path';
@@ -35,6 +36,7 @@ export class MapScene {
   private readonly streaks = new Ribbons(9000, 1.6, { order: 20 });
   private readonly lines = new Ribbons(1400, 5.5, { order: 30, depthTest: false });
   private readonly overlines = new Ribbons(1400, 2.6, { order: 31, depthTest: false });
+  private readonly curtains = new Curtains();
   private readonly marks = new Marks();
   private readonly chevrons: THREE.InstancedMesh;
   private readonly dots: THREE.InstancedMesh;
@@ -84,7 +86,7 @@ export class MapScene {
     sun.position.set(-60, 90, -70);
     this.scene.add(sun);
 
-    this.scene.add(this.streaks.mesh, this.lines.mesh, this.overlines.mesh, this.marks.points);
+    this.scene.add(this.curtains.mesh, this.streaks.mesh, this.lines.mesh, this.overlines.mesh, this.marks.points);
     const arrow = this.keep(new THREE.BufferGeometry());
     arrow.setAttribute('position', new THREE.Float32BufferAttribute([1.5, 0, 0, -0.75, 0, -1.15, -0.75, 0, 1.15], 3));
     this.chevrons = new THREE.InstancedMesh(
@@ -257,6 +259,7 @@ export class MapScene {
   setSecond(second: number): void {
     this.second = second;
     this.storm.show(second);
+    this.curtains.show(second);
     this.marks.show(second, this.renderer.getPixelRatio());
     this.drawMoving();
     this.requestRender();
@@ -333,6 +336,24 @@ export class MapScene {
       }
     }
     for (const shot of this.shots) this.drawShot(shot);
+    this.curtains.set(
+      this.shots
+        .filter((s) => s.wall)
+        .map(({ line: [ax, ay, bx, by], strength }) => {
+          // from the lowest floor under it to a little over the highest roof, so that it can be followed across the map
+          const under = Array.from({ length: 21 }, (_, i) =>
+            this.ground.heightAt(ax + ((bx - ax) * i) / 20, ay + ((by - ay) * i) / 20),
+          );
+          const low = Math.min(...under) - 0.5;
+          const { width, height } = this.ground.meta;
+          return {
+            from: [ax - width / 2, low, ay - height / 2],
+            to: [bx - width / 2, low, by - height / 2],
+            tall: Math.max(...under) + BLOCK + 3 - low,
+            strength,
+          };
+        }),
+    );
     for (const [ax, ay, bx, by] of this.stations)
       overlines.add(...this.world(ax, ay, 0.4), ...this.world(bx, by, 0.4), blue, 0.75);
     if (this.wire) {
@@ -547,6 +568,7 @@ export class MapScene {
     cancelAnimationFrame(this.queued);
     this.controls.dispose();
     this.storm.dispose();
+    this.curtains.dispose();
     this.marks.dispose();
     for (const r of [this.streaks, this.lines, this.overlines]) r.dispose();
     this.chevrons.dispose();
