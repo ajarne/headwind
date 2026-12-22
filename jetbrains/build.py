@@ -89,16 +89,17 @@ def inspect(ide: Path, plugin: bytes, project: Path, sandbox: Path) -> tuple[dic
     if not plugins.exists():
         with zipfile.ZipFile(io.BytesIO(plugin)) as archive:
             archive.extractall(plugins)
-    product = json.loads(
-        next(p for p in (ide / "product-info.json", ide / "Resources/product-info.json") if p.exists()).read_text()
-    )
-    name = product["envVarBaseName"]
-    properties = sandbox / "idea.properties"
-    properties.write_text("".join(f"idea.{part}.path={sandbox / part}\n" for part in ("config", "plugins", "system", "log")))
+    info = next(p for p in (ide / "product-info.json", ide / "Resources/product-info.json") if p.exists())
+    product = json.loads(info.read_text())
+    # settings of its own, so nothing changes for the person who works in this IDE
+    options = sandbox / "ide.vmoptions"
+    usual = (info.parent / product["launch"][0]["vmOptionsFilePath"]).resolve().read_text()
+    paths = [f"-Didea.{part}.path={sandbox / part}" for part in ("config", "plugins", "system", "log")]
+    options.write_text("\n".join([usual.rstrip(), *paths, ""]))
     run = subprocess.run(
         [ide / "bin/inspect.sh", project, HERE / "tests/Receipts.xml", report, "-v2"],
         cwd=sandbox,
-        env={**os.environ, f"{name}_PROPERTIES": str(properties)},
+        env={**os.environ, f"{product['envVarBaseName']}_VM_OPTIONS": str(options)},
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
