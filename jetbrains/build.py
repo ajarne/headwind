@@ -66,7 +66,7 @@ def compile_java(jdk: Path, sources: list[Path], output: Path, classpath: list[P
 
 
 def package(classes: Path) -> bytes:
-    """The jar in the zip that an IDE installs. The same files always give the same bytes."""
+    """The jar in the zip that an IDE installs. The same files give the same bytes everywhere, so nothing is compressed."""
     folders = (classes, HERE / "resources")
     files = {p.relative_to(f).as_posix(): p.read_bytes() for f in folders for p in f.rglob("*") if p.is_file()}
     return zipped({"receipts/lib/receipts.jar": zipped(files)})
@@ -78,7 +78,7 @@ def zipped(files: dict[str, bytes]) -> bytes:
         for name, content in sorted(files.items()):
             info = zipfile.ZipInfo(name)
             info.external_attr = 0o100644 << 16
-            archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED)
+            archive.writestr(info, content, compress_type=zipfile.ZIP_STORED)
     return stream.getvalue()
 
 

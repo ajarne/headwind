@@ -34,7 +34,7 @@ asks once more.
 
 ## Build and check
 
-With Python 3.11 or later and an installed IDE, whose compiler and libraries are used. No Gradle, no download.
+With Python 3.9 or later and an installed IDE, whose compiler and libraries are used. No Gradle, no download.
 
 ```sh
 python3 jetbrains/build.py /Applications/WebStorm.app             # build, and test what needs no IDE
@@ -45,7 +45,7 @@ python3 jetbrains/build.py /Applications/WebStorm.app --verifier verifier-cli-1.
 The first line also proves that the plugin (Java) and the pipeline (Python) write every number of these documents the same way:
 percentages, points, thousands and ties to the even digit. The last line runs JetBrains'
 [plugin verifier](https://github.com/JetBrains/intellij-plugin-verifier). It calls the plugin [compatible](evidence/compatible.md) with IntelliJ IDEA and
-PyCharm 2026.2.4 and lists no use of deprecated, experimental or internal API.
+PyCharm, both 2026.2.4 and 2026.3.2, and lists no use of deprecated, experimental or internal API.
 
 What is missing is a report of the second line. It lets the IDE inspect five documents with seven planted mistakes, and only those seven may be
 found. Until that report lies in [evidence](evidence), take the plugin for what it is: written, tested without an IDE and compatible, but not yet used in one.
