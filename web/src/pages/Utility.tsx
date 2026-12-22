@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Index, Kind, TrackRecord } from '../data/types';
 import { answer, gearOf, gun, SHOWS, WATCH, type GunAnswer, type Question, type Spot } from '../engine/used';
 import type { MapHandle, Pin } from '../map/MapView';
@@ -95,8 +95,19 @@ function Used({ index, record, link, go, match, team, side, tape, used, from }: 
   /** the moment to open with: all marks at once, or the holders where they have settled */
   const home = guns ? SETTLED : ALL;
   const clock = useClock(home);
-  const { run, seek } = clock;
-  useEffect(() => seek(home), [home, seek]);
+  const { run, seek, toggle } = clock;
+  /** nobody has touched the clock yet: everything on the tape is on the map at once */
+  const [still, setStill] = useState(true);
+  const rest = useCallback(() => {
+    setStill(true);
+    seek(home);
+  }, [home, seek]);
+  useEffect(rest, [rest]);
+  const byHand = {
+    ...clock,
+    seek: (second: number) => (setStill(false), seek(second)),
+    toggle: () => (setStill(false), toggle()),
+  };
   const result = useMemo(
     () => (guns ? gun(ground, side, used, tape, from, ask) : answer(ground, index.abilities, side, used, from, ask)),
     [guns, ground, side, used, tape, from, ask, index],
@@ -112,11 +123,11 @@ function Used({ index, record, link, go, match, team, side, tape, used, from }: 
     const leave = (e: KeyboardEvent) => e.key === 'Escape' && stop();
     const stop = () => {
       setPlaying(null);
-      seek(home);
+      rest();
     };
     addEventListener('keydown', leave);
     return () => removeEventListener('keydown', leave);
-  }, [playing, seek, home]);
+  }, [playing, rest]);
 
   const watched = useMemo<Watched | null>(() => {
     if (playing === null) return null;
@@ -127,7 +138,7 @@ function Used({ index, record, link, go, match, team, side, tape, used, from }: 
   const onPlay = (round: number) => {
     if (playing === round) {
       setPlaying(null);
-      seek(home);
+      rest();
       return;
     }
     setPlaying(round);
@@ -143,8 +154,8 @@ function Used({ index, record, link, go, match, team, side, tape, used, from }: 
       (m) => inside.has(m.round) && ground.zoneName(ground.spotAt(m.x, m.y)) && Math.hypot(m.x - chosen.x, m.y - chosen.y) < 12,
     );
   }, [watched, layers.marks, guns, chosen, result, ground]);
-  // at rest all kills with an Operator are on the map; while the clock runs each one comes when it happened
-  const until = clock.playing || clock.second !== home ? Math.floor(clock.second) : Infinity;
+  // at first all kills with an Operator are on the map; once the clock runs each one comes when it happened
+  const until = still ? Infinity : Math.floor(clock.second);
   // walls as lines, and the direction of whatever is picked; or whom the holders have killed, from where to where
   const lines = useMemo(() => {
     if (guns) {
@@ -277,14 +288,14 @@ function Used({ index, record, link, go, match, team, side, tape, used, from }: 
               className="text"
               onClick={() => {
                 setPlaying(null);
-                seek(home);
+                rest();
               }}
             >
               Back to all rounds
             </button>
           </p>
         )}
-        <ClockBar clock={clock} bars={bars} flags={flags} whole={!watched && !guns && clock.second >= ALL && 'All'}>
+        <ClockBar clock={byHand} bars={bars} flags={flags} whole={!watched && !guns && clock.second >= ALL && 'All'}>
           {guns
             ? 'Bars: first shots in these rounds. Run the clock to follow the holder through all of them.'
             : 'Bars: when they use it. Run the clock to see all rounds at once.'}
@@ -315,7 +326,7 @@ function Used({ index, record, link, go, match, team, side, tape, used, from }: 
                 setPicked(s.id === picked ? null : s.id);
                 if (playing !== null) {
                   setPlaying(null);
-                  seek(home);
+                  rest();
                 }
               }}
               {...{ side, playing, onPlay }}
