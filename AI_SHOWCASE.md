@@ -3,7 +3,7 @@
 Coding agents wrote nearly all of Headwind: a pipeline that reads 160 GB of match data, an app with 3D maps, and a thousand lines of
 documents about how well the forecasts did. The mistake they make most easily is not a bug. It is a sentence that was true last week.
 
-This is how we made the editor catch those sentences, what JetBrains tools found in the code, and what an agent needs so that one can believe it.
+This is how the check for such sentences moves into the editor, what JetBrains tools found in the code, and what an agent needs so that one can believe it.
 
 ## Every number has a receipt
 
@@ -19,7 +19,7 @@ In December an agent found that substitutes on the bench had taken the places of
 documents. The README went on saying that the stricter test ends at *11.68<!--by hand--> points<!--by hand-->*. The new result was 11.69. Two sentences had been typed by hand, and a check of receipts
 cannot see a number that has none. (They have one now.)
 
-So the check moved into the editor, and learned to ask. **[Receipts for numbers](jetbrains/README.md)** is a plugin for every JetBrains IDE:
+So the check has to live in the editor, and it has to ask. **[Receipts for numbers](jetbrains/README.md)** is a plugin for every JetBrains IDE:
 
 | | |
 | --- | --- |
@@ -28,14 +28,14 @@ So the check moved into the editor, and learned to ask. **[Receipts for numbers]
 | *Where does 44%<!--by hand--> come from?* | A warning. Alt+Enter offers the fields that would be written like this, those that fit the sentence first. |
 | ✓ | Receipts fold to a tick, so the source reads like the page. |
 
-**An agent sees the same problems as a person.** The IDEs offer the problems of a file through their MCP server. The [guidelines](AGENTS.md) tell an agent that is connected to ask for them
-after every change of a document and to leave none. It reads *the record says 12, not 13* and corrects itself, before anybody reviews anything.
+**An agent should see the same problems as a person.** The IDEs offer the problems of a file through their MCP server. The [guidelines](AGENTS.md) tell an agent that is connected to ask for them
+after every change of a document and to leave none. Then *the record says 12, not 13* reaches the agent before anybody reviews anything.
 
 The plugin is Java, the numbers are written by Python, and both have to agree on every tie and every thousands separator. The part that does the writing uses no class of the
 IDE, so [its test](jetbrains/tests/dev/headwind/receipts/ReceiptsTest.java) runs without one and goes over all numbers of these documents, and over the three hundred of our entry for
 League of Legends, which uses the same receipts. [One command](jetbrains/build.py) builds the plugin with the compiler and the libraries of an installed IDE, without a download. JetBrains’ own
-[plugin verifier](https://github.com/JetBrains/intellij-plugin-verifier) calls the result [compatible](jetbrains/evidence/compatible.md) with IntelliJ IDEA and PyCharm 2026.2.4, without any use of deprecated or internal API. With
-`--verify` the IDE then inspects five documents with seven planted mistakes, and has to find those seven and nothing else.
+[plugin verifier](https://github.com/JetBrains/intellij-plugin-verifier) calls the result [compatible](jetbrains/evidence/compatible.md) with IntelliJ IDEA and PyCharm 2026.2.4, without any use of deprecated or internal API. The
+next exam is `--verify`: the IDE inspects five documents with seven planted mistakes, and has to find those seven and nothing else. It has not been run yet.
 
 ## The plugin we threw away
 

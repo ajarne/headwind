@@ -18,14 +18,14 @@ the average miss fell from 18<!--=habits.any.product.miss.sheet:.0pt--> to 12<!-
 | **Receipts fold to a tick** | so the source reads like the page. A stale one folds to a cross and the right number. |
 | **Rest the mouse on a number** | to see its field and the full value. Ctrl or Cmd and a click opens the record there. |
 
-It works in every JetBrains IDE from 2026.2 on, for every project with a [`.receipts`](../.receipts) file. [First Clear](https://github.com/ajarne/first-clear),
+It is built for every JetBrains IDE from 2026.2 on and for every project with a [`.receipts`](../.receipts) file. [First Clear](https://github.com/ajarne/first-clear),
 our entry for League of Legends, uses the same receipts with other settings.
 
 ## Agents see the same problems
 
-The IDEs have an MCP server that gives a coding agent the problems of a file, as the inspections see them. So an agent that writes a sentence
-about a result gets *the record says 12, not 13* before a person reads it. Turn it on under **Settings, Tools, MCP Server**, connect the
-agent, and tell it in the [guidelines](../AGENTS.md) to ask for the problems of every document it changed.
+The IDEs have an MCP server that gives a coding agent the problems of a file, as the inspections see them. That is the second reader we had in
+mind: an agent that writes a sentence about a result should get *the record says 12, not 13* before a person reads it. Turn it on under
+**Settings, Tools, MCP Server**, connect the agent, and tell it in the [guidelines](../AGENTS.md) to ask for the problems of every document it changed.
 
 ## Install
 
@@ -46,6 +46,9 @@ The first line also proves that the plugin (Java) and the pipeline (Python) writ
 percentages, points, thousands and ties to the even digit. The last line runs JetBrains'
 [plugin verifier](https://github.com/JetBrains/intellij-plugin-verifier). It calls the plugin [compatible](evidence/compatible.md) with IntelliJ IDEA and
 PyCharm 2026.2.4 and lists no use of deprecated, experimental or internal API.
+
+What is missing is a report of the second line. It lets the IDE inspect five documents with seven planted mistakes, and only those seven may be
+found. Until that report lies in [evidence](evidence), take the plugin for what it is: written, tested without an IDE and compatible, but not yet used in one.
 
 | | |
 | --- | --- |
